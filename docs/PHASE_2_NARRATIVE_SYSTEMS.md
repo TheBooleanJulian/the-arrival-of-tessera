@@ -48,11 +48,24 @@ The proposed mission definition includes:
 
 The test exercises the mission store from activation through event-driven completion. The optional objective is deliberately not required. The mission is marked `proposed`, not canon, pending narrative review and the actual Eastbank scene.
 
+### Dialogue runtime
+
+- Added runtime node entry and option selection helpers.
+- Options are gated by recursive flag conditions and discovered evidence requirements.
+- Hidden options cannot be selected through the runtime API.
+- Node and option effects are applied in deterministic order (current-node entry, selected option, destination-node entry).
+- Added unit coverage for evidence gating, flag gating, effect ordering and terminal transitions.
+
+### Continuous integration
+
+- Added a GitHub Actions workflow on pull requests and pushes to `dev`/`main`.
+- CI runs `npm ci` followed by `npm run verify` (typecheck, lint, formatting, unit tests and production build).
+
 ## Not yet complete
 
-- No gameplay interaction, phone-camera or dialogue system emits these semantic events in the current technical test scene.
+- No gameplay interaction or phone-camera system emits these semantic events in the current technical test scene. The dialogue runtime is available as a pure narrative service but is not yet mounted in a player-facing dialogue UI.
 - Evidence discovery is not yet wired to actual camera capture or testimony interactions.
-- Relationship and district changes are not yet authored as dialogue/choice effects.
+- Relationship and district changes are not yet available as dialogue/choice effects; the current generic effect schema still changes narrative flags only.
 - Journal read models exist, but the player-facing journal UI is not yet integrated.
 - Autosave scheduling and full save orchestration remain separate follow-up work.
 - No end-to-end browser test yet exercises the mission in a playable Eastbank environment.
