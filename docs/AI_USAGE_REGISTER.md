@@ -45,7 +45,7 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Category | Code (engine, gameplay, narrative logic, save layer, tests, tooling); documentation |
 | Task | Project foundation from the initial development brief: repository inspection, build and test tooling, engine foundation, technical test scene, unit, integration and browser tests, and documentation updates |
 | Files | `src/`, `tests/`, `index.html`, build, lint and test configuration, `AGENTS.md`, `CHANGELOG.md`, `README.md` and the updates to `docs/`. `public/tbj-splash.js` is copied unmodified from the shared splash build, not AI-generated |
-| Commit/PR | Branch `feature/project-foundation`, PR into `dev` (commit reference added when pushed) |
+| Commit/PR | Branch `feature/project-foundation`, commits `ced4099`..`773d9ce`, PR into `dev` |
 | Human review | Pending: project owner review required |
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
