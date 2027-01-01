@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useDebugStore } from '@/app/debugStore';
 import type { RuntimeStats } from '@/app/runtimeStats';
+import { isTouchPrimary } from '@/ui/touch/isTouchPrimary';
 
 function formatVector(position: RuntimeStats['playerPosition']): string {
   if (!position) return 'n/a';
@@ -31,6 +33,7 @@ function Row({ label, value, testId }: RowProps) {
 /** Development runtime panel. It is not part of the game's player-facing UI. */
 export function DevHud() {
   const stats = useDebugStore((state) => state.stats);
+  const [touch] = useState(isTouchPrimary);
   if (!stats) return null;
 
   return (
@@ -66,7 +69,9 @@ export function DevHud() {
         />
       </dl>
       <p className="hud__controls">
-        W A S D move · Shift run · Arrow keys or drag to look · Wheel to zoom
+        {touch
+          ? 'Left stick move · Run to sprint · Drag to look · Pinch to zoom'
+          : 'W A S D move · Shift run · Arrow keys or drag to look · Wheel to zoom'}
       </p>
     </section>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DevHud } from '@/ui/hud/DevHud';
 import { Footer } from '@/ui/hud/Footer';
+import { TouchControls } from '@/ui/touch/TouchControls';
 import { Game } from './Game';
 import { useDebugStore } from './debugStore';
 
@@ -82,6 +83,12 @@ export function App() {
           </div>
         )}
         {boot.phase === 'ready' && splashDone && <DevHud />}
+        {boot.phase === 'ready' && splashDone && (
+          <TouchControls
+            onStick={(x, y) => gameRef.current?.setTouchStick(x, y)}
+            onRun={(running) => gameRef.current?.setTouchRun(running)}
+          />
+        )}
       </div>
       <Footer />
     </div>

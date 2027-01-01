@@ -145,6 +145,16 @@ export class Game {
     this.input.enable();
   }
 
+  /** Virtual stick from the touch overlay. Values take effect on the next fixed step. */
+  setTouchStick(x: number, y: number): void {
+    this.input.setTouchStick(x, y);
+  }
+
+  /** Run hold from the touch overlay. */
+  setTouchRun(running: boolean): void {
+    this.input.setTouchRun(running);
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
