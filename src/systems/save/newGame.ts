@@ -9,13 +9,13 @@ import {
 
 /**
  * Development start point only. The real opening location is TBD in the design documents, so this
- * is a test-scene placeholder and must be replaced when Eastbank exists.
+ * is the Eastbank greybox start and will be replaced by authored spawn data in Phase 3A.
  */
 export const DEVELOPMENT_START = {
   chapterId: 'prologue',
   districtId: 'eastbank',
-  locationId: 'dev-test-scene',
-  position: [0, 0.8, 0] as [number, number, number],
+  locationId: 'eastbank-greybox',
+  position: [0, 0.8, 13] as [number, number, number],
 } as const;
 
 /**
