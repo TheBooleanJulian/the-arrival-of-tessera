@@ -134,3 +134,20 @@ Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertic
 - Added a newest-first gallery projection that references media keys without copying image bytes.
 - Still outstanding: in-world camera UI and capture flow, media blob repository and retention/quota policy, evidence/mission integration, gig board/client interactions, reward persistence and gallery UI. Mirrorless-camera free-exploration carry remains an owner decision and is intentionally unresolved.
 - See `PHASE_4_PHOTOGRAPHY.md` for the implementation boundary.
+
+
+### Further status update (2027-01-02)
+
+**Phase 4 — capture/media foundations expanded; not complete.**
+- Added an IndexedDB photo-media repository for image blobs, separate from JSON save metadata, with CRUD/list operations and a per-photo size guard.
+- Added a canvas capture service that stores a capture before emitting a semantic photograph mission event.
+- Added media repository tests.
+- Still outstanding: in-world camera/viewfinder UI, aggregate quota and retention policy, save metadata integration, narrative-store/evidence integration, gig board/client interactions, reward persistence and gallery UI.
+
+**Phase 5 — started.**
+- Added research schemas for records, hypotheses and capability maturity.
+- Added pure progression rules requiring reviewed evidence and independent sources before hypothesis acceptance.
+- Prevented future-research capabilities from being marked available in 2042.
+- Added unit tests for research progression and traversal restrictions.
+- Added a populated campaign mission bible and Phase 5 implementation plan.
+- The campaign bible is a proposed design baseline, not canon-approved content; most missions are design briefs and not yet implemented in game data.
