@@ -57,7 +57,7 @@ test.describe('Eastbank greybox', () => {
     await expect(page.getByTestId('hud-camera')).not.toHaveText(before);
   });
 
-  test('the wall stops the player instead of letting them pass through', async ({ page }) => {
+  test('the player traverses the Eastbank starter route', async ({ page }) => {
     await startGame(page);
 
     // Eastbank's elevated connector leaves a walkable ground-level route through the block.
