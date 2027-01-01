@@ -1,4 +1,3 @@
-import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import type { InputState } from '@/engine/input/InputManager';
 import { disposeObject } from '@/engine/renderer/disposeObject';
