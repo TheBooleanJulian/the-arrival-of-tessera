@@ -79,7 +79,7 @@ export function App() {
                   ))}
                 </ul>
               ))}
-              <p className="mission-panel__hint">WASD move · E interact · Shift run · Drag to look · Wheel to zoom</p>
+              <p className="mission-panel__hint">Move · Interact · Run · Drag to look · Zoom</p>
             </section>
             {dialogue && <div className="dialogue-panel" role="status">{dialogue}</div>}
             {prompt && <div className="interaction-prompt" role="status">{prompt}</div>}
