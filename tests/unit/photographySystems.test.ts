@@ -28,7 +28,7 @@ describe('photography systems', () => {
     const initial = createGigProgress(gig);
     expect(recordGigCapture(gig, initial, capture('one', 'gathering-crowd')).objectives[0]!.capturedCount).toBe(0);
     const accepted = acceptGig(initial);
-    expect(recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0].capturedCount).toBe(0);
+    expect(recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0]!.capturedCount).toBe(0);
   });
 
   it('completes required objectives without counting unrelated subjects', () => {
@@ -37,7 +37,7 @@ describe('photography systems', () => {
     const firstCrowdPhoto = capture('two', 'gathering-crowd');
     progress = recordGigCapture(gig, progress, firstCrowdPhoto);
     progress = recordGigCapture(gig, progress, firstCrowdPhoto);
-    expect(progress.objectives[0].capturedCount).toBe(1);
+    expect(progress.objectives[0]!.capturedCount).toBe(1);
     progress = recordGigCapture(gig, progress, capture('three', 'gathering-crowd'));
     expect(progress.completed).toBe(false);
     progress = recordGigCapture(gig, progress, capture('four', 'harbourfront', 'phone'));
