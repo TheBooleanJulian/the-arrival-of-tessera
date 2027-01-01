@@ -56,6 +56,7 @@ export function createNewGameSave(options: NewGameOptions): GameSave {
       locationId: DEVELOPMENT_START.locationId,
       position: DEVELOPMENT_START.position,
     },
+    missionProgress: {},
     progression: {
       chapterId: DEVELOPMENT_START.chapterId,
       completedMissionIds: [],
