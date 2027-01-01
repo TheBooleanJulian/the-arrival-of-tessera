@@ -15,7 +15,6 @@ import { ChunkSceneAssembler, type ChunkAssetDefinition } from '@/world/streamin
 import { ChunkStreamer } from '@/world/streaming/ChunkStreamer';
 import type { WorldChunk } from '@/data/schemas/worldSpace';
 
-const SPAWN = new THREE.Vector3(0, PLAYER_CENTER_HEIGHT, 13);
 const PIVOT_OFFSET = new THREE.Vector3(0, 0.72, 0);
 const KEY_LOOK_PIXELS_PER_SECOND = 600;
 const INTERACTION_RANGE = 3.2;
