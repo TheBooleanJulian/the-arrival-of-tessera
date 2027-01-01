@@ -66,7 +66,7 @@ export class EastbankGreyboxScene implements SceneModule {
       assetKeys: ['eastbank-ground', 'eastbank-blocks', 'eastbank-shopfront', 'eastbank-courtyard'],
       neighbours: [],
     };
-    const assembler = new ChunkSceneAssembler(context, async (key) => createGreyboxAsset(key));
+    const assembler = new ChunkSceneAssembler(context, (key) => Promise.resolve(createGreyboxAsset(key)));
     this.streamer = new ChunkStreamer([chunk], (entry, loadSignal) => assembler.load(entry, loadSignal));
     await this.streamer.setActive([chunk.id]);
     if (signal.aborted) {
