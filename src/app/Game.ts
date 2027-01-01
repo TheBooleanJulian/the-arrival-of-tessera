@@ -51,7 +51,6 @@ export class Game {
   private readonly onStats: (stats: RuntimeStats) => void;
   private readonly onMissionJournal: (entries: MissionJournalEntry[]) => void;
   private readonly onNotice: (message: string) => void;
-  private readonly media = new IndexedDbPhotoMediaRepository();
   private readonly disconnectMissionEvents: () => void;
   private disposed = false;
   private frames = 0;
@@ -93,7 +92,6 @@ export class Game {
       const context: SceneContext = { scene, camera, physics, assets, events };
       sceneManager = new SceneManager(context);
 
-      const narrative = useNarrativeStore.getState();
       useNarrativeStore.getState().replace({
         flags: {}, missions: createMissionProgress(MISSIONS), discoveredEvidenceIds: [],
       });
