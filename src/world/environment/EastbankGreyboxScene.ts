@@ -23,7 +23,7 @@ const INTERACTION_RANGE = 3.2;
 
 export interface EastbankSceneOptions {
   onPrompt: (prompt: string | null) => void;
-  onPhoto: (subjectId: string, observation: string) => void;
+  onPhoto: (subjectId: string, observation: string) => Promise<boolean>;
 }
 
 /** Playable primitive-only Eastbank blockout. No authored meshes or textures are required. */
@@ -159,8 +159,10 @@ export class EastbankGreyboxScene implements SceneModule {
 
     const target = this.targets.find((entry) => position.distanceTo(entry.position) <= INTERACTION_RANGE);
     if (target && !this.captured.has(target.id)) {
-      this.captured.add(target.id);
-      this.options.onPhoto(target.id, target.observation);
+      void this.options.onPhoto(target.id, target.observation).then((stored) => {
+        if (stored) this.captured.add(target.id);
+        this.updatePrompt();
+      });
     }
   }
 
