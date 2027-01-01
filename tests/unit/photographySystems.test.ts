@@ -26,9 +26,9 @@ const capture = (id: string, subjectId: string, source: 'phone' | 'mirrorless' =
 describe('photography systems', () => {
   it('requires an accepted gig and the requested camera source', () => {
     const initial = createGigProgress(gig);
-    expect(recordGigCapture(gig, initial, capture('one', 'gathering-crowd')).objectives[0].capturedCount).toBe(0);
+    expect(recordGigCapture(gig, initial, capture('one', 'gathering-crowd')).objectives[0]!.capturedCount).toBe(0);
     const accepted = acceptGig(initial);
-    expect(recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0].capturedCount).toBe(0);
+    expect(recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0]!.capturedCount).toBe(0);
   });
 
   it('completes required objectives without counting unrelated subjects', () => {
@@ -37,7 +37,7 @@ describe('photography systems', () => {
     const firstCrowdPhoto = capture('two', 'gathering-crowd');
     progress = recordGigCapture(gig, progress, firstCrowdPhoto);
     progress = recordGigCapture(gig, progress, firstCrowdPhoto);
-    expect(progress.objectives[0].capturedCount).toBe(1);
+    expect(progress.objectives[0]!.capturedCount).toBe(1);
     progress = recordGigCapture(gig, progress, capture('three', 'gathering-crowd'));
     expect(progress.completed).toBe(false);
     progress = recordGigCapture(gig, progress, capture('four', 'harbourfront', 'phone'));
@@ -50,6 +50,6 @@ describe('photography systems', () => {
       { ...capture('newer', 'gathering-crowd'), capturedAt: '2042-05-02T10:00:00.000Z' },
     ]);
     expect(gallery.map((photo) => photo.id)).toEqual(['newer', 'older']);
-    expect(gallery[0].imageAssetKey).toBe('photo-newer');
+    expect(gallery[0]!.imageAssetKey).toBe('photo-newer');
   });
 });
