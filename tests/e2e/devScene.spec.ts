@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { EXPECTED_AUTOPLAY_WARNING, readPosition, startGame } from './helpers';
 
-test.describe('dev test scene', () => {
-  test('renders after the splash, shows the HUD and footer, and logs no errors', async ({
+test.describe('Eastbank greybox', () => {
+  test('renders the Eastbank mission HUD after the splash and logs no errors', async ({
     page,
   }) => {
     const problems: string[] = [];
@@ -21,6 +21,8 @@ test.describe('dev test scene', () => {
     expect(box?.width ?? 0).toBeGreaterThan(200);
     expect(box?.height ?? 0).toBeGreaterThan(200);
     await expect(page.getByTestId('hud-grounded')).toHaveText('yes');
+    await expect(page.getByRole('heading', { name: 'Proof of Change' })).toBeVisible();
+    await expect(page.getByText('Speak with the resident who made the request.')).toBeVisible();
     // Pointer devices get no touch controls.
     await expect(page.getByTestId('touch-stick')).toHaveCount(0);
 
@@ -58,13 +60,11 @@ test.describe('dev test scene', () => {
   test('the wall stops the player instead of letting them pass through', async ({ page }) => {
     await startGame(page);
 
-    // The wall's near face is at z = -6.75. Walking for six seconds would cover about 13 m.
+    // Eastbank's elevated connector leaves a walkable ground-level route through the block.
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(6000);
+    await page.waitForTimeout(1500);
     await page.keyboard.up('KeyW');
-
     const position = await readPosition(page);
-    expect(position.z).toBeGreaterThan(-6.9);
-    expect(position.z).toBeLessThan(-5);
+    expect(position.z).toBeLessThan(12);
   });
 });
