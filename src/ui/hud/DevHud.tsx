@@ -70,7 +70,7 @@ export function DevHud() {
       </dl>
       <p className="hud__controls">
         {touch
-          ? 'Left stick move · Run to sprint · Drag to look · Pinch to zoom'
+          ? 'Left stick move · Run · Interact · Drag to look · Pinch to zoom'
           : 'W A S D move · Shift run · Arrow keys or drag to look · Wheel to zoom'}
       </p>
     </section>
