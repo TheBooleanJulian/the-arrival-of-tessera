@@ -16,7 +16,7 @@ describe('ChunkSceneAssembler', () => {
       physics: { world: { createRigidBody, createCollider, removeRigidBody } },
     } as unknown as SceneContext;
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
-    const assembler = new ChunkSceneAssembler(context, async () => ({
+    const assembler = new ChunkSceneAssembler(context, () => Promise.resolve({
       createObject: () => mesh,
       colliders: [{ center: [2, 0, 0], halfExtents: [1, 1, 1] }],
     }));
@@ -42,7 +42,7 @@ describe('ChunkSceneAssembler', () => {
       scene,
       physics: { world: { createRigidBody: vi.fn(), createCollider: vi.fn(), removeRigidBody: vi.fn() } },
     } as unknown as SceneContext;
-    const assembler = new ChunkSceneAssembler(context, async () => ({ createObject: () => new THREE.Group() }));
+    const assembler = new ChunkSceneAssembler(context, () => Promise.resolve({ createObject: () => new THREE.Group() }));
     const controller = new AbortController();
     controller.abort();
     const chunk: WorldChunk = {
