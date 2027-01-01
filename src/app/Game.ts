@@ -18,7 +18,10 @@ import { IndexedDbPhotoMediaRepository } from '@/gameplay/photography/PhotoMedia
 import { capturePhoto } from '@/gameplay/photography/capturePhoto';
 import { openSaveStore, type SaveStore } from '@/systems/save/indexedDbSaveStore';
 import { createNewGameSave } from '@/systems/save/newGame';
-import { withNarrativeSnapshot, narrativeSnapshotFromSave } from '@/systems/save/narrativeSaveAdapter';
+import {
+  withNarrativeSnapshot,
+  narrativeSnapshotFromSave,
+} from '@/systems/save/narrativeSaveAdapter';
 import type { GameSave } from '@/systems/save/saveSchema';
 import { EastbankGreyboxScene } from '@/world/environment/EastbankGreyboxScene';
 import type { RuntimeStats } from './runtimeStats';
@@ -64,17 +67,31 @@ export class Game {
   private statsWindowStart = 0;
 
   private constructor(parts: {
-    rendererHandle: RendererHandle; physics: PhysicsWorld; sceneManager: SceneManager;
-    input: InputManager; loop: GameLoop; assets: AssetCache; events: GameEventBus;
-    scene: THREE.Scene; camera: THREE.PerspectiveCamera; resizeObserver: ResizeObserver;
-    onStats: (stats: RuntimeStats) => void; disconnectMissionEvents: () => void;
+    rendererHandle: RendererHandle;
+    physics: PhysicsWorld;
+    sceneManager: SceneManager;
+    input: InputManager;
+    loop: GameLoop;
+    assets: AssetCache;
+    events: GameEventBus;
+    scene: THREE.Scene;
+    camera: THREE.PerspectiveCamera;
+    resizeObserver: ResizeObserver;
+    onStats: (stats: RuntimeStats) => void;
+    disconnectMissionEvents: () => void;
     saveStore: SaveStore | null;
   }) {
     Object.assign(this, parts);
-    this.rendererHandle = parts.rendererHandle; this.physics = parts.physics;
-    this.sceneManager = parts.sceneManager; this.input = parts.input; this.loop = parts.loop;
-    this.assets = parts.assets; this.events = parts.events; this.scene = parts.scene;
-    this.camera = parts.camera; this.resizeObserver = parts.resizeObserver;
+    this.rendererHandle = parts.rendererHandle;
+    this.physics = parts.physics;
+    this.sceneManager = parts.sceneManager;
+    this.input = parts.input;
+    this.loop = parts.loop;
+    this.assets = parts.assets;
+    this.events = parts.events;
+    this.scene = parts.scene;
+    this.camera = parts.camera;
+    this.resizeObserver = parts.resizeObserver;
     this.onStats = parts.onStats;
     this.disconnectMissionEvents = parts.disconnectMissionEvents;
     this.saveStore = parts.saveStore;
@@ -102,15 +119,28 @@ export class Game {
       try {
         saveStore = await openSaveStore();
         currentSave = await saveStore.load('slot-1');
-        if (currentSave) useNarrativeStore.getState().replace(narrativeSnapshotFromSave(currentSave));
+        if (currentSave)
+          useNarrativeStore.getState().replace(narrativeSnapshotFromSave(currentSave));
       } catch (error) {
-        options.onNotice('Local save unavailable: ' + (error instanceof Error ? error.message : String(error)));
+        options.onNotice(
+          'Local save unavailable: ' + (error instanceof Error ? error.message : String(error)),
+        );
         saveStore?.close();
         saveStore = null;
       }
       if (!currentSave) {
-        currentSave = createNewGameSave({ saveId: crypto.randomUUID(), slotId: 'slot-1', presentation: 'male', gameVersion: '0.1.0', now: new Date() });
-        useNarrativeStore.getState().replace({ flags: {}, missions: createMissionProgress(MISSIONS), discoveredEvidenceIds: [] });
+        currentSave = createNewGameSave({
+          saveId: crypto.randomUUID(),
+          slotId: 'slot-1',
+          presentation: 'male',
+          gameVersion: '0.1.0',
+          now: new Date(),
+        });
+        useNarrativeStore.getState().replace({
+          flags: {},
+          missions: createMissionProgress(MISSIONS),
+          discoveredEvidenceIds: [],
+        });
       }
       useNarrativeStore.getState().advanceMissions(MISSIONS);
       let saveQueue = Promise.resolve();
@@ -122,17 +152,32 @@ export class Game {
           revision: currentSave.revision + 1,
           updatedAt: new Date().toISOString(),
           player: playerPosition
-            ? { ...currentSave.player, districtId: 'eastbank' as const, locationId: 'eastbank-greybox', position: [playerPosition.x, playerPosition.y, playerPosition.z] as [number, number, number] }
+            ? {
+                ...currentSave.player,
+                districtId: 'eastbank' as const,
+                locationId: 'eastbank-greybox',
+                position: [playerPosition.x, playerPosition.y, playerPosition.z] as [
+                  number,
+                  number,
+                  number,
+                ],
+              }
             : currentSave.player,
         };
         currentSave = withNarrativeSnapshot(updated, useNarrativeStore.getState());
         const nextSave = currentSave;
-        saveQueue = saveQueue.then(() => saveStore!.write(nextSave)).catch((error: unknown) => {
-          options.onNotice('Save failed: ' + (error instanceof Error ? error.message : String(error)));
-        });
+        saveQueue = saveQueue
+          .then(() => saveStore!.write(nextSave))
+          .catch((error: unknown) => {
+            options.onNotice(
+              'Save failed: ' + (error instanceof Error ? error.message : String(error)),
+            );
+          });
       };
       const notifyNarrative = () => {
-        options.onMissionJournal(buildMissionJournal(MISSIONS, useNarrativeStore.getState().missions));
+        options.onMissionJournal(
+          buildMissionJournal(MISSIONS, useNarrativeStore.getState().missions),
+        );
         persist();
       };
       notifyNarrative();
@@ -148,67 +193,115 @@ export class Game {
         render: (alpha) => loopHolder.game?.render(alpha),
       });
       const media = new IndexedDbPhotoMediaRepository();
-      await sceneManager.activate(new EastbankGreyboxScene({
-        onPrompt: options.onPrompt,
-        onDialogue: options.onDialogue,
-        spawn: currentSave.player.position,
-        onPhoto: async (subjectId, observation) => {
-          try {
-            const record = await capturePhoto({
-            id: crypto.randomUUID(), source: 'phone', districtId: 'eastbank',
-            locationId: 'eastbank', subjectId, observation, canvas: handle.renderer.domElement,
-            media, events,
-          });
-            const evidence = EVIDENCE.find((entry) => entry.subjectId === subjectId);
-            if (evidence) useNarrativeStore.getState().discoverEvidence(evidence.id);
-            if (currentSave) currentSave = { ...currentSave, photographIds: [...new Set([...currentSave.photographIds, record.id])] };
-            notifyNarrative();
-            options.onNotice('Photograph saved: ' + subjectId.replaceAll('-', ' '));
-            return true;
-          } catch (error) {
-            options.onNotice('Photo capture failed: ' + (error instanceof Error ? error.message : String(error)));
-            return false;
-          }
-        },
-      }));
+      await sceneManager.activate(
+        new EastbankGreyboxScene({
+          onPrompt: options.onPrompt,
+          onDialogue: options.onDialogue,
+          spawn: currentSave.player.position,
+          onPhoto: async (subjectId, observation) => {
+            try {
+              const record = await capturePhoto({
+                id: crypto.randomUUID(),
+                source: 'phone',
+                districtId: 'eastbank',
+                locationId: 'eastbank',
+                subjectId,
+                observation,
+                canvas: handle.renderer.domElement,
+                media,
+                events,
+              });
+              const evidence = EVIDENCE.find((entry) => entry.subjectId === subjectId);
+              if (evidence) useNarrativeStore.getState().discoverEvidence(evidence.id);
+              if (currentSave)
+                currentSave = {
+                  ...currentSave,
+                  photographIds: [...new Set([...currentSave.photographIds, record.id])],
+                };
+              notifyNarrative();
+              options.onNotice('Photograph saved: ' + subjectId.replaceAll('-', ' '));
+              return true;
+            } catch (error) {
+              options.onNotice(
+                'Photo capture failed: ' + (error instanceof Error ? error.message : String(error)),
+              );
+              return false;
+            }
+          },
+        }),
+      );
       throwIfAborted(options.signal);
 
-      const resizeObserver = new ResizeObserver(() => resizeRenderer(handle, camera, options.container));
+      const resizeObserver = new ResizeObserver(() =>
+        resizeRenderer(handle, camera, options.container),
+      );
       resizeObserver.observe(options.container);
       resizeRenderer(handle, camera, options.container);
       const game = new Game({
-        rendererHandle: handle, physics, sceneManager, input, loop, assets, events, scene, camera,
-        resizeObserver, onStats: options.onStats, disconnectMissionEvents, saveStore,
+        rendererHandle: handle,
+        physics,
+        sceneManager,
+        input,
+        loop,
+        assets,
+        events,
+        scene,
+        camera,
+        resizeObserver,
+        onStats: options.onStats,
+        disconnectMissionEvents,
+        saveStore,
       });
       loopHolder.game = game;
       return game;
     } catch (error) {
       disconnectMissionEvents?.();
       saveStore?.close();
-      sceneManager?.dispose(); rendererHandle?.dispose(); physics.dispose();
+      sceneManager?.dispose();
+      rendererHandle?.dispose();
+      physics.dispose();
       throw error;
     }
   }
 
-  start(): void { this.assertAlive(); this.loop.start(); }
-  enableInput(): void { this.assertAlive(); this.input.enable(); }
-  setTouchStick(x: number, y: number): void { this.input.setTouchStick(x, y); }
-  setTouchRun(running: boolean): void { this.input.setTouchRun(running); }
-  setTouchInteract(interacting: boolean): void { this.input.setTouchInteract(interacting); }
+  start(): void {
+    this.assertAlive();
+    this.loop.start();
+  }
+  enableInput(): void {
+    this.assertAlive();
+    this.input.enable();
+  }
+  setTouchStick(x: number, y: number): void {
+    this.input.setTouchStick(x, y);
+  }
+  setTouchRun(running: boolean): void {
+    this.input.setTouchRun(running);
+  }
+  setTouchInteract(interacting: boolean): void {
+    this.input.setTouchInteract(interacting);
+  }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    this.loop.stop(); this.input.disable(); this.resizeObserver.disconnect();
-    this.disconnectMissionEvents(); this.sceneManager.dispose(); this.assets.clear();
+    this.loop.stop();
+    this.input.disable();
+    this.resizeObserver.disconnect();
+    this.disconnectMissionEvents();
+    this.sceneManager.dispose();
+    this.assets.clear();
     this.saveStore?.close();
-    this.physics.dispose(); this.rendererHandle.dispose(); this.events.clear();
+    this.physics.dispose();
+    this.rendererHandle.dispose();
+    this.events.clear();
   }
 
   private fixedUpdate(dt: number): void {
     if (this.disposed) return;
     this.sceneManager.fixedUpdate(dt, this.input.consume());
-    this.physics.step(); this.fixedSteps += 1;
+    this.physics.step();
+    this.fixedSteps += 1;
   }
   private render(alpha: number): void {
     if (this.disposed) return;
@@ -217,7 +310,8 @@ export class Game {
     this.recordFrame();
   }
   private recordFrame(): void {
-    const now = performance.now(); this.frames += 1;
+    const now = performance.now();
+    this.frames += 1;
     if (this.lastFrameAt !== null) this.frameTimeSum += now - this.lastFrameAt;
     this.lastFrameAt = now;
     const elapsed = now - this.statsWindowStart;
@@ -226,22 +320,40 @@ export class Game {
     const info = this.rendererHandle.renderer.info;
     const sceneDebug = this.sceneManager.debugInfo();
     this.onStats({
-      sceneId: this.sceneManager.activeSceneId ?? 'none', fps: this.frames / seconds,
+      sceneId: this.sceneManager.activeSceneId ?? 'none',
+      fps: this.frames / seconds,
       frameMs: this.frames > 1 ? this.frameTimeSum / (this.frames - 1) : 0,
-      fixedStepsPerSecond: this.fixedSteps / seconds, drawCalls: info.render.calls,
-      triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures,
-      playerPosition: sceneDebug?.playerPosition ?? null, grounded: sceneDebug?.grounded ?? null,
-      cameraYawDeg: sceneDebug?.cameraYawDeg ?? null, cameraPitchDeg: sceneDebug?.cameraPitchDeg ?? null,
+      fixedStepsPerSecond: this.fixedSteps / seconds,
+      drawCalls: info.render.calls,
+      triangles: info.render.triangles,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      playerPosition: sceneDebug?.playerPosition ?? null,
+      grounded: sceneDebug?.grounded ?? null,
+      cameraYawDeg: sceneDebug?.cameraYawDeg ?? null,
+      cameraPitchDeg: sceneDebug?.cameraPitchDeg ?? null,
       cameraDistance: sceneDebug?.cameraDistance ?? null,
     });
-    this.frames = 0; this.fixedSteps = 0; this.frameTimeSum = 0;
-    this.lastFrameAt = now; this.statsWindowStart = now;
+    this.frames = 0;
+    this.fixedSteps = 0;
+    this.frameTimeSum = 0;
+    this.lastFrameAt = now;
+    this.statsWindowStart = now;
   }
-  private assertAlive(): void { if (this.disposed) throw new Error('Game used after dispose'); }
+  private assertAlive(): void {
+    if (this.disposed) throw new Error('Game used after dispose');
+  }
 }
 
-function resizeRenderer(handle: RendererHandle, camera: THREE.PerspectiveCamera, container: HTMLElement): void {
-  const width = container.clientWidth; const height = container.clientHeight;
+function resizeRenderer(
+  handle: RendererHandle,
+  camera: THREE.PerspectiveCamera,
+  container: HTMLElement,
+): void {
+  const width = container.clientWidth;
+  const height = container.clientHeight;
   if (width === 0 || height === 0) return;
-  handle.resize(width, height); camera.aspect = width / height; camera.updateProjectionMatrix();
+  handle.resize(width, height);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
 }

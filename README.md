@@ -48,7 +48,7 @@ Build a 20–30 minute Eastbank vertical slice that demonstrates movement, inter
 
 ## Status of the code
 
-**Foundation stage.** The engine, player movement, camera, collision, touch controls, narrative logic and the save data layer are in place and tested. The playable vertical slice is not built yet.
+**Prototype stage — `0.2.0-alpha.1`.** The Eastbank greybox proof-of-concept is integrated on the development workstream. It includes primitive traversal, resident interaction, the Proof of Change mission loop, phone capture and local narrative persistence. Automated verification is being repaired; desktop/mobile end-to-end playthrough and physical-device checks remain outstanding. Do not treat this prerelease as a completed vertical slice.
 
 | Area                                                             | State                                                          |
 | ---------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -61,7 +61,7 @@ Build a 20–30 minute Eastbank vertical slice that demonstrates movement, inter
 | Eastbank slice, dialogue, phone, photography, evidence           | Not started                                                    |
 | Audio, bundled brand fonts, CI                                   | Not started                                                    |
 
-See `CHANGELOG.md` for what changed and `docs/PRODUCTION_ROADMAP.md` for the plan.
+See the versioning and release gates in `docs/PRODUCTION_ROADMAP.md` for milestone numbering and `docs/PRODUCTION_ROADMAP.md` for the plan.
 
 ## Getting started
 
