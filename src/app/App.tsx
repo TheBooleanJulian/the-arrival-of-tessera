@@ -82,7 +82,7 @@ export function App() {
             {prompt && <div className="interaction-prompt" role="status">{prompt}</div>}
             {notice && <div className="game-notice" role="status">{notice}</div>}
             <DevHud />
-            <TouchControls onStick={(x, y) => gameRef.current?.setTouchStick(x, y)} onRun={(running) => gameRef.current?.setTouchRun(running)} />
+            <TouchControls onStick={(x, y) => gameRef.current?.setTouchStick(x, y)} onRun={(running) => gameRef.current?.setTouchRun(running)} onInteract={(interacting) => gameRef.current?.setTouchInteract(interacting)} />
           </>
         )}
       </div>
