@@ -33,13 +33,11 @@ export class EastbankGreyboxScene implements SceneModule {
   private context: SceneContext | null = null;
   private player: PlayerController | null = null;
   private playerMesh: THREE.Mesh | null = null;
-  private residentMesh: THREE.Group | null = null;
   private readonly camera = new OrbitCamera();
   private readonly focus = new THREE.Vector3();
   private readonly pivot = new THREE.Vector3();
   private streamer: ChunkStreamer | null = null;
   private readonly objects: THREE.Object3D[] = [];
-  private readonly bodies: RAPIER.RigidBody[] = [];
   private interactWasDown = false;
   private residentRequestMade = false;
   private readonly targets = [
@@ -88,10 +86,10 @@ export class EastbankGreyboxScene implements SceneModule {
     this.playerMesh = body;
     this.objects.push(body);
 
-    this.residentMesh = makeResident();
-    this.residentMesh.position.set(1.5, 0, -8);
-    context.scene.add(this.residentMesh);
-    this.objects.push(this.residentMesh);
+    const resident = makeResident();
+    resident.position.set(1.5, 0, -8);
+    context.scene.add(resident);
+    this.objects.push(resident);
     this.focus.copy(SPAWN);
   }
 
@@ -135,12 +133,9 @@ export class EastbankGreyboxScene implements SceneModule {
     this.streamer = null;
     this.player?.dispose();
     this.player = null;
-    if (this.context) for (const body of this.bodies) this.context.physics.world.removeRigidBody(body);
-    this.bodies.length = 0;
     for (const object of this.objects) disposeObject(object);
     this.objects.length = 0;
     this.playerMesh = null;
-    this.residentMesh = null;
     this.context = null;
   }
 
