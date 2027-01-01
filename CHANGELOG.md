@@ -30,6 +30,25 @@
 
 - Shadow map type changed from `PCFSoftShadowMap` (removed in this Three.js version) to `PCFShadowMap`.
 
+### Changed (2027-01-02)
+
+- Canon documents updated from the owner's pack: GDD, architecture, technical specification, production
+  roadmap and decision register (D17 to D23). Owner items C1 to C3 are resolved. The Tessera science bible
+  is added.
+- Protagonist age is 29 (D20), in the character bible and the GDD.
+- Desktop and mobile are first-class targets (D22). Touch input is now part of the foundation.
+- The development panel no longer takes pointer input, so touches reach the view (D26).
+- The viewport meta tag adds `viewport-fit=cover`; layout uses safe-area insets and `100dvh`.
+
+### Added (2027-01-02)
+
+- Touch controls for phones and tablets: a virtual stick for movement, a Run hold, one-finger look and
+  two-finger pinch zoom (D24, D25). They appear only on touch devices.
+- Mobile browser profile (Pixel 7 emulation) in Playwright, with touch boot, stick, Run, look and pinch tests
+  (D27). Desktop browser tests now run only on the desktop profile.
+- Pure tests for the stick maths and touch state in the input manager.
+- Mobile screenshot in `docs/screenshots/mobile-scene.png`.
+
 ### Not yet built
 
 - Dialogue, mission and evidence UI; phone and photography; interaction prompts; Eastbank content;

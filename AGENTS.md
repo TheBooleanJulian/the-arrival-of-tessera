@@ -6,7 +6,7 @@ Instructions for AI agents working in this repository. Global rules come from
 ## Read first
 
 1. `docs/GDD.md`, `docs/ARCHITECTURE.md`, `docs/TECHNICAL_SPEC.md`, `docs/PRODUCTION_ROADMAP.md`.
-2. The canon bibles: `NARRATIVE_BIBLE.md`, `WORLD_BIBLE.md`, `CHARACTER_BIBLE.md`.
+2. The canon bibles: `NARRATIVE_BIBLE.md`, `WORLD_BIBLE.md`, `CHARACTER_BIBLE.md`, and `TESSERA_SCIENCE_BIBLE.md` for any Tessera content.
 3. `docs/DECISIONS_AND_OPEN_QUESTIONS.md`. Do not resolve open questions in code or narrative.
 
 Status labels in the docs: **CANON** (decided), **PROPOSED** (awaiting confirmation), **TBD** (do not invent).
@@ -56,7 +56,8 @@ camera, splash or HUD.
 ## Testing rules
 
 - Unit and integration tests run in Node with Vitest, under `tests/unit` and `tests/integration`.
-- Browser behaviour (WebGL, keyboard, pointer, splash) is tested in `tests/e2e`.
+- Browser behaviour (WebGL, keyboard, pointer, touch, splash) is tested in `tests/e2e`, with a desktop profile (`devScene.spec.ts`) and a Pixel 7 touch profile (`mobile.spec.ts`). Emulated touch is not a test on physical phones.
+- Desktop and mobile are both first-class targets (D22). A change that touches input or UI needs both profiles to pass.
 - Regression tests come with bug fixes. Agree expected outcomes before writing code for a feature.
   Do not edit a confirmed test to make it pass.
 - Say what was not verified. Do not claim a feature works because its files exist.

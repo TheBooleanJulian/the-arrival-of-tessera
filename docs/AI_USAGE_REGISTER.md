@@ -50,6 +50,23 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
 
+## Canon update and touch input record
+
+| Field | Entry |
+|---|---|
+| Record ID | AI-0003 |
+| Date | 2027-01-02 |
+| Provider | Anthropic |
+| Product/interface | Claude Code |
+| Model | claude-haiku-5-5; exact snapshot not exposed |
+| Category | Code (touch input, overlay, tests, styling); documentation (canon update, architecture, roadmap, README) |
+| Task | Merge the owner's updated canon pack (GDD, science bible, architecture, spec, roadmap, decisions, README). Identify the code changes the updated requirements need (desktop and mobile as first-class targets) and make them: touch controls, the mobile test profile and safe-area layout |
+| Files | `src/engine/input/`, `src/ui/touch/`, `src/ui/hud/DevHud.tsx`, `src/ui/theme/app.css`, `src/app/`, `index.html`, `tests/unit/touchInput.test.ts`, `tests/e2e/`, `playwright.config.ts`, `docs/` (canon documents from the owner's pack, plus restored implementation sections), `README.md`, `AGENTS.md`, `CHANGELOG.md` |
+| Commit/PR | Branch `feature/project-foundation`, PR #1 into `dev` |
+| Human review | Pending: project owner review required. The canon documents are the owner's text, not AI-authored |
+| Outcome | Pending |
+| Disclosure | AI-assisted; human-authored decisions remain authoritative |
+
 ## Ongoing policy
 - Record material AI-generated assets individually or by clearly defined batch.
 - Keep model prompts and outputs where practical, subject to privacy and provider terms.
