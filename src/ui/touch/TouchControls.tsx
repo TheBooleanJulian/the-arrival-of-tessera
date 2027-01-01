@@ -10,13 +10,14 @@ interface TouchControlsProps {
   onStick: (x: number, y: number) => void;
   /** Receives the run hold state. */
   onRun: (running: boolean) => void;
+  onInteract: (interacting: boolean) => void;
 }
 
 /**
  * On-screen controls for touch devices: a virtual stick for movement and a Run hold. It reports to
  * the engine and holds no gameplay logic. Renders nothing on pointer devices such as desktops.
  */
-export function TouchControls({ onStick, onRun }: TouchControlsProps) {
+export function TouchControls({ onStick, onRun, onInteract }: TouchControlsProps) {
   const [enabled] = useState(isTouchPrimary);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const [running, setRunning] = useState(false);
@@ -100,6 +101,17 @@ export function TouchControls({ onStick, onRun }: TouchControlsProps) {
         onLostPointerCapture={() => setRun(false)}
       >
         Run
+      </button>
+      <button
+        type="button"
+        className="touch-interact"
+        data-testid="touch-interact"
+        onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); onInteract(true); }}
+        onPointerUp={() => onInteract(false)}
+        onPointerCancel={() => onInteract(false)}
+        onLostPointerCapture={() => onInteract(false)}
+      >
+        Interact
       </button>
     </div>
   );

@@ -39,8 +39,8 @@ export function DevHud() {
   return (
     <section className="hud" aria-label="Development information" data-testid="dev-hud">
       <p className="hud__label">Dev build</p>
-      <h1 className="hud__title">Technical test scene</h1>
-      <p className="hud__note">Placeholder environment. Not the Eastbank slice.</p>
+      <h1 className="hud__title">Eastbank greybox</h1>
+      <p className="hud__note">Primitive blockout · Phase 1 proof of concept.</p>
       <dl className="hud__stats">
         <Row label="Frame rate" value={`${stats.fps.toFixed(0)} fps`} testId="hud-fps" />
         <Row label="Frame time" value={`${stats.frameMs.toFixed(1)} ms`} testId="hud-frame-ms" />
@@ -70,7 +70,7 @@ export function DevHud() {
       </dl>
       <p className="hud__controls">
         {touch
-          ? 'Left stick move · Run to sprint · Drag to look · Pinch to zoom'
+          ? 'Left stick move · Run · Interact · Drag to look · Pinch to zoom'
           : 'W A S D move · Shift run · Arrow keys or drag to look · Wheel to zoom'}
       </p>
     </section>

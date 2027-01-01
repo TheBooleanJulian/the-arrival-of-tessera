@@ -44,6 +44,7 @@ test.describe('touch device', () => {
 
     await expect(page.getByTestId('touch-stick')).toBeVisible();
     await expect(page.getByTestId('touch-run')).toBeVisible();
+    await expect(page.getByTestId('touch-interact')).toBeVisible();
     await expect(page.getByTestId('touch-run')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByText('Left stick move')).toBeVisible();
     await expect(page.getByText('Built by TheBooleanJulian')).toBeVisible();

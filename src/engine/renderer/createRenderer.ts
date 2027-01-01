@@ -14,6 +14,8 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
+    // Phase 1 phone-camera prototype captures the current canvas. Revisit with a render target in Phase 3A.
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

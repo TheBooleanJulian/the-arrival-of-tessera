@@ -14,6 +14,7 @@ export const DEFAULT_INPUT_BINDINGS: InputBindings = parseContent(
     lookRight: ['ArrowRight'],
     lookUp: ['ArrowUp'],
     lookDown: ['ArrowDown'],
+    interact: ['KeyE'],
   },
   'default input bindings',
 );
