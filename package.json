@@ -19,7 +19,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate:content": "vite-node scripts/validate-content.ts",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run validate:content && npm test && npm run build"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
