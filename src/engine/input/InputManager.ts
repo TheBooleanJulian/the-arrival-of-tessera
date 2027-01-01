@@ -43,6 +43,7 @@ export class InputManager {
   private zoomDelta = 0;
   private touchStick = { x: 0, y: 0 };
   private touchRun = false;
+  private touchInteract = false;
   private enabled = false;
 
   constructor(bindings: InputBindings, canvas: HTMLElement) {
@@ -91,12 +92,18 @@ export class InputManager {
     this.touchRun = running;
   }
 
+  /** Context interaction hold from the touch overlay. */
+  setTouchInteract(interacting: boolean): void {
+    this.touchInteract = interacting;
+  }
+
   consume(): InputState {
     const held = resolveHeldActions(this.bindings, this.codesDown);
     for (const action of stickToHeldActions(this.touchStick.x, this.touchStick.y)) {
       held.add(action);
     }
     if (this.touchRun) held.add('sprint');
+    if (this.touchInteract) held.add('interact');
 
     const state: InputState = {
       held,
@@ -128,6 +135,7 @@ export class InputManager {
     this.zoomDelta = 0;
     this.touchStick = { x: 0, y: 0 };
     this.touchRun = false;
+    this.touchInteract = false;
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {

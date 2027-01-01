@@ -180,3 +180,17 @@ The agent-ready dependency plan is now documented in [AGENT_WORKSTREAMS.md](./AG
 - WS-02 owns narrative event routing; gameplay systems publish semantic events rather than mutating narrative stores directly.
 - World and interaction work should use placeholder/test scenes until the vertical slice contracts are stable.
 - Do not start large-scale modelling or full campaign storyboarding as a prerequisite for these systems milestones.
+
+
+### Phase 1 implementation update (2027-01-02)
+
+**Eastbank greybox proof-of-concept is now wired in code; verification is pending.**
+- Boot target changed from the isolated DevTestScene to a primitive Eastbank blockout.
+- The starter blockout is loaded through the existing ChunkStreamer and ChunkSceneAssembler.
+- Added walkable residential blocks, elevated connector, shopfront, courtyard, primitive trees/bench, and placeholder Joey/resident capsules.
+- Added semantic E interaction on desktop and an Interact button on touch.
+- Wired resident interaction, phone canvas capture, evidence discovery, Proof of Change mission progression and a contextual mission HUD.
+- Wired the existing IndexedDB save store for narrative progress and photograph IDs; photo blobs remain in the separate media repository.
+- Added mission event integration tests and updated browser test expectations.
+
+**Phase 1 remains in progress.** No local execution was possible through the repository connection. Do not mark complete until CI passes and the full mission sequence is manually exercised in desktop and mobile browsers. This is a greybox prototype, not production modelling. Production meshes, materials, animation and visual polish are deferred to Phase 3A.
