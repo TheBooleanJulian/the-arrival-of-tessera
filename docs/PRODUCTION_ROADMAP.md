@@ -107,8 +107,8 @@ Build one small Eastbank area and a limited route into a public location.
 - Not started: Eastbank geometry, Joey's presentation choice in play, one NPC with dialogue, phone capture and evidence journal, the anomaly, the consequential choice, and local save and load wired into play.
 
 **Phase 2: core foundations implemented; integration incomplete.**
-- Done in code: mission framework, proposed Proof of Change content, evidence catalogue and journal read model, relationship state logic, district state store, narrative/world save adapters, and unit test coverage.
-- Not done: connect live gameplay interactions, camera capture and dialogue to mission/evidence events; author choice effects for relationships and districts; player-facing journal UI; autosave orchestration; playable Eastbank integration.
+- Done in code: mission framework, proposed Proof of Change content, evidence catalogue and journal read model, relationship state logic, district state store, narrative/world save adapters, dialogue runtime with flag/evidence-gated options, deterministic flag effects, unit test coverage, and a GitHub Actions verification workflow.
+- Not done: connect live gameplay interactions and camera capture to mission/evidence events; mount dialogue runtime in a player-facing UI; author relationship/district choice effects; player-facing journal UI; autosave orchestration; playable Eastbank integration. CI has been added but its first successful run is still pending.
 - See `PHASE_2_NARRATIVE_SYSTEMS.md` for the detailed implementation boundary.
 
 **Phases 3 to 7:** not started.
