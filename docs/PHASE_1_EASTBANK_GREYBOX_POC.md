@@ -77,3 +77,18 @@ All measurements are metres. Keep routes comfortably navigable and avoid narrow 
 ## Phase boundary
 
 Phase 1 is complete when the above loop works in a greybox on desktop and mobile. Phase 3A replaces placeholder assets and expands world fidelity without changing mission, interaction, save or streaming contracts.
+
+
+## Implementation status (2027-01-02)
+
+Implemented on `feature/phase-1-eastbank-greybox`:
+- Replaced the boot scene with a primitive Eastbank residential blockout.
+- Added a streamed Eastbank starter chunk using the existing `ChunkStreamer` and `ChunkSceneAssembler`.
+- Added walkable ground, building masses, elevated block connector, shopfront, courtyard, simple trees/bench and placeholder resident/Joey capsules.
+- Added E-key and mobile context interaction.
+- Wired resident interaction, phone-canvas photo capture, evidence discovery and mission objective progression through the event bus.
+- Added a mission objective HUD, contextual prompts and placeholder resident dialogue.
+- Wired local save-slot loading and narrative/photo-ID persistence using the existing IndexedDB save store. Photo bytes remain in the separate media repository.
+- Added integration coverage for the Proof of Change event sequence and updated desktop/mobile browser expectations.
+
+**Not yet verified:** The branch has not yet run through GitHub Actions. Phase 1 must remain marked in progress until typecheck, lint, format, unit tests, build and Playwright tests pass, and the complete mission loop is exercised in a browser on desktop and mobile.
