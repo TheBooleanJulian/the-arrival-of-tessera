@@ -23,6 +23,7 @@ const INTERACTION_RANGE = 3.2;
 
 export interface EastbankSceneOptions {
   onPrompt: (prompt: string | null) => void;
+  onDialogue: (message: string | null) => void;
   onPhoto: (subjectId: string, observation: string) => Promise<boolean>;
 }
 
@@ -129,6 +130,7 @@ export class EastbankGreyboxScene implements SceneModule {
 
   unload(): void {
     this.options.onPrompt(null);
+    this.options.onDialogue(null);
     this.streamer?.unloadAll();
     this.streamer = null;
     this.player?.dispose();
@@ -149,11 +151,17 @@ export class EastbankGreyboxScene implements SceneModule {
     if (position.distanceTo(residentPosition) <= INTERACTION_RANGE) {
       if (!this.residentRequestMade) {
         this.residentRequestMade = true;
+        this.options.onDialogue('Resident: They are changing the block frontage soon. Could you photograph the old shopfront and the shared courtyard before the work begins?');
         this.context.events.emit('narrative.mission-event', { event: { type: 'interact', targetId: 'eastbank-resident' } });
         return;
       }
       const allPhotosNearby = this.targets.every((target) => this.captured.has(target.id));
-      if (allPhotosNearby) this.context.events.emit('narrative.mission-event', { event: { type: 'return', targetId: 'eastbank-resident' } });
+      if (allPhotosNearby) {
+        this.context.events.emit('narrative.mission-event', { event: { type: 'return', targetId: 'eastbank-resident' } });
+        this.options.onDialogue('Resident: Thank you. These places matter because people have made a life around them. I will keep these photographs with the neighbourhood records.');
+      } else {
+        this.options.onDialogue('Resident: Please capture both the old shopfront and the shared courtyard, then come back to me.');
+      }
       return;
     }
 
