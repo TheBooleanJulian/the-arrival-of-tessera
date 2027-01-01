@@ -36,6 +36,7 @@ const graph = DialogueGraphSchema.parse({
       speaker: 'eastbank-resident',
       text: 'Thank you.',
       next: null,
+      options: [{ id: 'finish', text: 'Goodbye.', next: null }],
       effects: [{ type: 'incrementFlag', key: 'eastbank.resident.requests', by: 1 }],
     },
     {
@@ -75,7 +76,8 @@ describe('dialogue runtime', () => {
   });
 
   it('ends cleanly when an option has no destination', () => {
-    const result = chooseDialogueOption(graph, 'request', 'not-an-option', {}, []);
-    expect(result).toBeDefined();
+    const result = chooseDialogueOption(graph, 'request', 'finish', {}, []);
+    expect(result.ended).toBe(true);
+    expect(result.nextNodeId).toBeNull();
   });
 });
