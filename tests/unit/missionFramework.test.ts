@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MissionListSchema, type Mission } from '@/data/schemas/mission';
 import { createMissionProgress, recordMissionEvent, refreshMissions } from '@/narrative/missions/missionLogic';
 import { buildMissionJournal } from '@/narrative/missions/missionJournal';
+import { useNarrativeStore } from '@/narrative/state/narrativeStore';
 import { MISSIONS } from '@/data/content/missions';
 
 const proofOfChange: Mission = {
@@ -137,5 +138,44 @@ describe('event-driven mission progression', () => {
       { id: 'photograph-locations', text: 'Photograph the three requested locations', required: true, completed: false },
       { id: 'interview-second-resident', text: 'Interview another resident', required: false, completed: false },
     ]);
+  });
+});
+
+describe('Proof of Change narrative-store integration', () => {
+  it('activates, records the requested photographs and completes with an optional memory left undone', () => {
+    const store = useNarrativeStore.getState();
+    store.reset();
+
+    store.advanceMissions(MISSIONS);
+    expect(useNarrativeStore.getState().missions['proof-of-change']?.status).toBe('active');
+    expect(useNarrativeStore.getState().flags['mission.proof-of-change.started']).toBe(true);
+
+    useNarrativeStore.getState().handleMissionEvent(
+      { type: 'interact', targetId: 'eastbank-resident' },
+      MISSIONS,
+    );
+    useNarrativeStore.getState().handleMissionEvent(
+      { type: 'photograph', targetId: 'eastbank-old-shopfront' },
+      MISSIONS,
+    );
+    useNarrativeStore.getState().handleMissionEvent(
+      { type: 'photograph', targetId: 'eastbank-block-courtyard' },
+      MISSIONS,
+    );
+    const result = useNarrativeStore.getState().handleMissionEvent(
+      { type: 'return', targetId: 'eastbank-resident' },
+      MISSIONS,
+    );
+
+    expect(result.completed).toEqual(['proof-of-change']);
+    expect(useNarrativeStore.getState().missions['proof-of-change']?.status).toBe('completed');
+    expect(useNarrativeStore.getState().missions['proof-of-change']?.completedObjectiveIds).toEqual([
+      'speak-with-resident',
+      'photograph-old-shopfront',
+      'photograph-block-courtyard',
+      'return-photographs',
+    ]);
+    expect(useNarrativeStore.getState().flags['mission.proof-of-change.completed']).toBe(true);
+    store.reset();
   });
 });
