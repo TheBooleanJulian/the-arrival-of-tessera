@@ -29,19 +29,19 @@ export function buildMissionJournal(
   return definitions.map((mission) => {
     const state = progress[mission.id] ?? { status: 'locked' as const, completedObjectiveIds: [] };
     const completed = new Set(state.completedObjectiveIds);
-    const required = mission.objectives.filter((objective) => objective.required);
+    const required = mission.objectives.filter((objective) => objective.required !== false);
     return {
       id: mission.id,
       title: mission.title,
-      description: mission.description,
-      type: mission.type,
+      description: mission.description ?? '',
+      type: mission.type ?? 'side',
       ...(mission.category ? { category: mission.category } : {}),
       ...(mission.chapterId ? { chapterId: mission.chapterId } : {}),
       status: state.status,
       objectives: mission.objectives.map((objective) => ({
         id: objective.id,
         text: objective.text,
-        required: objective.required,
+        required: objective.required !== false,
         completed: completed.has(objective.id),
       })),
       completedRequiredObjectives: required.filter((objective) => completed.has(objective.id)).length,
