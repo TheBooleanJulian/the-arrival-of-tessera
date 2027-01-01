@@ -42,7 +42,7 @@ export class EastbankGreyboxScene implements SceneModule {
   private interactWasDown = false;
   private residentRequestMade = false;
   private readonly targets = [
-    { id: 'eastbank-old-shopfront', label: 'Photograph the old shopfront', position: new THREE.Vector3(-8, 0, -4), observation: 'The old shopfront and its layered repairs.' },
+    { id: 'eastbank-old-shopfront', label: 'Photograph the old shopfront', position: new THREE.Vector3(-8, 0, -10.5), observation: 'The old shopfront and its layered repairs.' },
     { id: 'eastbank-block-courtyard', label: 'Photograph the shared courtyard', position: new THREE.Vector3(7, 0, -3), observation: 'The shared courtyard and its everyday gathering space.' },
   ];
   private prompt: string | null = null;
@@ -205,7 +205,7 @@ function createGreyboxAsset(key: string): ChunkAssetDefinition {
   } else if (key === 'eastbank-blocks') {
     addBox('residential-block-west', [-17, 5, -2], [10, 10, 24], 0xb8b5aa);
     addBox('residential-block-east', [17, 6, -2], [10, 12, 24], 0xaeb8b7);
-    addBox('block-link', [0, 8, -12], [26, 16, 5], 0xc2beb3);
+    addBox('elevated-block-link', [0, 12, -12], [26, 4, 5], 0xc2beb3);
     addBox('stair-core', [-9, 3, 10], [4, 6, 5], 0x999f9c);
     addBox('shop-row', [-8, 2.1, -14], [15, 4.2, 5], 0x9a9d96);
     addBox('shop-awning', [-8, 4.5, -10.9], [15, 0.35, 1.2], 0x6f8583, false);
