@@ -187,6 +187,7 @@ export class Game {
   enableInput(): void { this.assertAlive(); this.input.enable(); }
   setTouchStick(x: number, y: number): void { this.input.setTouchStick(x, y); }
   setTouchRun(running: boolean): void { this.input.setTouchRun(running); }
+  setTouchInteract(interacting: boolean): void { this.input.setTouchInteract(interacting); }
 
   dispose(): void {
     if (this.disposed) return;
