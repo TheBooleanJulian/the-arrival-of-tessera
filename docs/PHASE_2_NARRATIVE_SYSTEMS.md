@@ -73,3 +73,15 @@ The test exercises the mission store from activation through event-driven comple
 ## Validation
 
 Added unit coverage for schema validation, event-driven progression, optional objectives, mission-store integration, evidence journal filtering, relationship boundaries, district state, and save adapters. GitHub Actions is not configured in the repository at the time of this change; run `npm run verify` and `npm run test:e2e` locally before treating this phase as validated.
+
+
+## Implementation update — 2027-01-02
+
+**Phase 2 integration milestone: `0.3.0-alpha.1` — work started.**
+
+- Added a central content-registry validator over the existing character, district, evidence and mission catalogues.
+- Added cross-reference checks for mission character/location references, photograph objective targets and evidence district references.
+- Added duplicate-ID diagnostics and an explicit dependency-graph validation API for unknown mission references and cycles. The current authored catalogue has no mission-to-mission dependency graph yet; the validator does not infer dependencies from arbitrary narrative flags.
+- Added a command-line validation entry point and unit fixtures for valid content, duplicate IDs, missing references and dependency cycles.
+
+**Remaining Phase 2 work:** integrate relationship and district effects into narrative choices, mount the dialogue runtime in the player-facing UI, add a journal UI, formalise mission dependency data when authored, and complete save/autosave interruption testing. The validation command and tests still require CI execution before this workstream can be considered verified.
