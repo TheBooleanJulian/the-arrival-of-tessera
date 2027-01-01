@@ -151,3 +151,32 @@ Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertic
 - Added unit tests for research progression and traversal restrictions.
 - Added a populated campaign mission bible and Phase 5 implementation plan.
 - The campaign bible is a proposed design baseline, not canon-approved content; most missions are design briefs and not yet implemented in game data.
+
+
+## Parallel implementation update (2027-01-02)
+
+The agent-ready dependency plan is now documented in [AGENT_WORKSTREAMS.md](./AGENT_WORKSTREAMS.md). It defines ten workstreams, ownership boundaries, dependency order, integration gates and handoff requirements.
+
+**Active GitHub work items**
+- #3 WS-01 Runtime composition root and deterministic teardown.
+- #4 WS-02 Gameplay-to-narrative event and evidence integration.
+- #5 WS-03 Local save repository and autosave coordinator.
+- #6 WS-04 Typed player interaction registry and routing.
+- #7 WS-05 Photography persistence and gig integration.
+- #8 WS-06 Research progression and evidence provenance persistence.
+- #9 WS-07 Content registry and validation command.
+- #10 WS-08 Player-facing dialogue, journal and mission UI adapters.
+- #11 WS-09 CI, browser regression and performance budgets.
+
+**Initial systems implementation on `feature/parallel-systems-foundation`**
+- Added `DisposalScope`, a shared lifecycle primitive for deterministic reverse-order cleanup, idempotent disposal, unregistering callbacks and immediate cleanup of resources registered after shutdown.
+- Added unit tests for normal disposal, repeated disposal, late registration, unregistering, aggregate cleanup errors and owned resources.
+- Added the agent workstream and milestone plan.
+- This is an initial systems foundation, not a completed runtime composition root. Validation has not yet been executed in a local runtime.
+
+**Parallelisation guidance**
+- Systems agents may work on separate branches against the agreed contracts.
+- WS-03 owns save schema changes; WS-05 and WS-06 must coordinate persistence fields with WS-03 rather than independently editing save schema.
+- WS-02 owns narrative event routing; gameplay systems publish semantic events rather than mutating narrative stores directly.
+- World and interaction work should use placeholder/test scenes until the vertical slice contracts are stable.
+- Do not start large-scale modelling or full campaign storyboarding as a prerequisite for these systems milestones.
