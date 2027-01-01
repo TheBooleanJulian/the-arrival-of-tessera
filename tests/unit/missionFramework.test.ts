@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MissionListSchema, type Mission } from '@/data/schemas/mission';
 import { createMissionProgress, recordMissionEvent, refreshMissions } from '@/narrative/missions/missionLogic';
 import { buildMissionJournal } from '@/narrative/missions/missionJournal';
+import { MISSIONS } from '@/data/content/missions';
 
 const proofOfChange: Mission = {
   id: 'proof-of-change',
@@ -39,6 +40,12 @@ const proofOfChange: Mission = {
 };
 
 describe('mission framework schema', () => {
+  it('loads the authored Proof of Change mission as validated proposed content', () => {
+    expect(MISSIONS).toHaveLength(1);
+    expect(MISSIONS[0]?.id).toBe('proof-of-change');
+    expect(MissionListSchema.safeParse(MISSIONS).success).toBe(true);
+  });
+
   it('validates typed mission metadata and event-driven objectives', () => {
     expect(MissionListSchema.safeParse([proofOfChange]).success).toBe(true);
   });
