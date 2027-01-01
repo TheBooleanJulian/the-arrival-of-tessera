@@ -54,11 +54,8 @@ export class Game {
   private readonly camera: THREE.PerspectiveCamera;
   private readonly resizeObserver: ResizeObserver;
   private readonly onStats: (stats: RuntimeStats) => void;
-  private readonly onMissionJournal: (entries: MissionJournalEntry[]) => void;
-  private readonly onNotice: (message: string) => void;
   private readonly disconnectMissionEvents: () => void;
   private readonly saveStore: SaveStore | null;
-  private currentSave: GameSave | null;
   private disposed = false;
   private frames = 0;
   private fixedSteps = 0;
@@ -70,18 +67,17 @@ export class Game {
     rendererHandle: RendererHandle; physics: PhysicsWorld; sceneManager: SceneManager;
     input: InputManager; loop: GameLoop; assets: AssetCache; events: GameEventBus;
     scene: THREE.Scene; camera: THREE.PerspectiveCamera; resizeObserver: ResizeObserver;
-    onStats: (stats: RuntimeStats) => void; onMissionJournal: (entries: MissionJournalEntry[]) => void;
-    onNotice: (message: string) => void; disconnectMissionEvents: () => void;
-    saveStore: SaveStore | null; currentSave: GameSave | null;
+    onStats: (stats: RuntimeStats) => void; disconnectMissionEvents: () => void;
+    saveStore: SaveStore | null;
   }) {
     Object.assign(this, parts);
     this.rendererHandle = parts.rendererHandle; this.physics = parts.physics;
     this.sceneManager = parts.sceneManager; this.input = parts.input; this.loop = parts.loop;
     this.assets = parts.assets; this.events = parts.events; this.scene = parts.scene;
     this.camera = parts.camera; this.resizeObserver = parts.resizeObserver;
-    this.onStats = parts.onStats; this.onMissionJournal = parts.onMissionJournal;
-    this.onNotice = parts.onNotice; this.disconnectMissionEvents = parts.disconnectMissionEvents;
-    this.saveStore = parts.saveStore; this.currentSave = parts.currentSave;
+    this.onStats = parts.onStats;
+    this.disconnectMissionEvents = parts.disconnectMissionEvents;
+    this.saveStore = parts.saveStore;
     this.statsWindowStart = performance.now();
   }
 
@@ -172,8 +168,7 @@ export class Game {
       resizeRenderer(handle, camera, options.container);
       const game = new Game({
         rendererHandle: handle, physics, sceneManager, input, loop, assets, events, scene, camera,
-        resizeObserver, onStats: options.onStats, onMissionJournal: options.onMissionJournal,
-        onNotice: options.onNotice, disconnectMissionEvents, saveStore, currentSave,
+        resizeObserver, onStats: options.onStats, disconnectMissionEvents, saveStore,
       });
       loopHolder.game = game;
       return game;
