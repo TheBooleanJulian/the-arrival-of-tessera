@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="The Arrival of Tessera: development build" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>The Arrival of Tessera</title>
+  </head>
+  <body>
+    <!-- Shared TBJ splash: must be the first thing on screen and load before the game (not as a module). -->
+    <script src="/tbj-splash.js"></script>
+    <script>
+      // If the splash fails to load, the game still starts (TBJ splash rule 6).
+      window.splashDone =
+        typeof TBJSplash === 'undefined'
+          ? Promise.resolve()
+          : TBJSplash.play({ muted: false, version: 'dev' });
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
