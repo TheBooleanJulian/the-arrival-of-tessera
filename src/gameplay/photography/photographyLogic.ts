@@ -36,7 +36,13 @@ export function recordGigCapture(
   progress: GigProgress,
   capture: PhotoCapture,
 ): GigProgress {
-  if (progress.gigId !== gig.id || !progress.accepted || progress.completed || progress.processedCaptureIds.includes(capture.id)) return progress;
+  if (
+    progress.gigId !== gig.id ||
+    !progress.accepted ||
+    progress.completed ||
+    progress.processedCaptureIds.includes(capture.id)
+  )
+    return progress;
   let changed = false;
   const objectives = progress.objectives.map((item) => {
     const definition = gig.objectives.find((objective) => objective.id === item.objectiveId);
@@ -47,7 +53,12 @@ export function recordGigCapture(
     return { ...item, capturedCount, complete: capturedCount >= item.requiredCount };
   });
   if (!changed) return progress;
-  return { ...progress, objectives, processedCaptureIds: [...progress.processedCaptureIds, capture.id], completed: objectives.every((item) => item.complete) };
+  return {
+    ...progress,
+    objectives,
+    processedCaptureIds: [...progress.processedCaptureIds, capture.id],
+    completed: objectives.every((item) => item.complete),
+  };
 }
 
 export function acceptGig(progress: GigProgress): GigProgress {

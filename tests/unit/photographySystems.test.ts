@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PhotographyGigSchema, PhotoCaptureSchema } from '@/data/schemas/photography';
-import { acceptGig, createGigProgress, recordGigCapture } from '@/gameplay/photography/photographyLogic';
+import {
+  acceptGig,
+  createGigProgress,
+  recordGigCapture,
+} from '@/gameplay/photography/photographyLogic';
 import { buildPhotoGallery } from '@/gameplay/photography/photoGallery';
 
 const gig = PhotographyGigSchema.parse({
@@ -17,18 +21,31 @@ const gig = PhotographyGigSchema.parse({
   ],
   reward: { currency: 'meridian-credit', amount: 120, reputation: 2 },
 });
-const capture = (id: string, subjectId: string, source: 'phone' | 'mirrorless' = 'mirrorless') => PhotoCaptureSchema.parse({
-  id, status: 'proposed', source, capturedAt: '2042-05-01T10:00:00.000Z',
-  districtId: 'old-harbour', locationId: 'harbour-promenade', subjectId,
-  imageAssetKey: 'photo-' + id, observation: 'A documented scene.',
-});
+const capture = (id: string, subjectId: string, source: 'phone' | 'mirrorless' = 'mirrorless') =>
+  PhotoCaptureSchema.parse({
+    id,
+    status: 'proposed',
+    source,
+    capturedAt: '2042-05-01T10:00:00.000Z',
+    districtId: 'old-harbour',
+    locationId: 'harbour-promenade',
+    subjectId,
+    imageAssetKey: 'photo-' + id,
+    observation: 'A documented scene.',
+  });
 
 describe('photography systems', () => {
   it('requires an accepted gig and the requested camera source', () => {
     const initial = createGigProgress(gig);
-    expect(recordGigCapture(gig, initial, capture('one', 'gathering-crowd')).objectives[0]!.capturedCount).toBe(0);
+    expect(
+      recordGigCapture(gig, initial, capture('one', 'gathering-crowd')).objectives[0]!
+        .capturedCount,
+    ).toBe(0);
     const accepted = acceptGig(initial);
-    expect(recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0]!.capturedCount).toBe(0);
+    expect(
+      recordGigCapture(gig, accepted, capture('two', 'gathering-crowd', 'phone')).objectives[0]!
+        .capturedCount,
+    ).toBe(0);
   });
 
   it('completes required objectives without counting unrelated subjects', () => {

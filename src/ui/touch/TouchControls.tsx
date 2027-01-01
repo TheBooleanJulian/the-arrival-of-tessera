@@ -106,7 +106,10 @@ export function TouchControls({ onStick, onRun, onInteract }: TouchControlsProps
         type="button"
         className="touch-interact"
         data-testid="touch-interact"
-        onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); onInteract(true); }}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          onInteract(true);
+        }}
         onPointerUp={() => onInteract(false)}
         onPointerCancel={() => onInteract(false)}
         onLostPointerCapture={() => onInteract(false)}

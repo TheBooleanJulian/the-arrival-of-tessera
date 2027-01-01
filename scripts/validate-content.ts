@@ -13,9 +13,21 @@ const diagnostics = validateContentRegistry({
 
 if (diagnostics.length > 0) {
   for (const diagnostic of diagnostics) {
-    process.stderr.write('[' + diagnostic.code + '] ' + diagnostic.recordId + ': ' + diagnostic.message + '\\n');
+    process.stderr.write(
+      '[' + diagnostic.code + '] ' + diagnostic.recordId + ': ' + diagnostic.message + '\\n',
+    );
   }
   process.exitCode = 1;
 } else {
-  process.stdout.write('Content validation passed: ' + CHARACTERS.length + ' characters, ' + DISTRICT_WORLDS.length + ' districts, ' + EVIDENCE.length + ' evidence records, ' + MISSIONS.length + ' missions.\\n');
+  process.stdout.write(
+    'Content validation passed: ' +
+      CHARACTERS.length +
+      ' characters, ' +
+      DISTRICT_WORLDS.length +
+      ' districts, ' +
+      EVIDENCE.length +
+      ' evidence records, ' +
+      MISSIONS.length +
+      ' missions.\\n',
+  );
 }

@@ -58,7 +58,11 @@ export class DistrictBlockoutScene implements SceneModule {
       mesh.receiveShadow = true;
       context.scene.add(mesh);
       this.objects.push(mesh);
-      this.addCollider(context, [x, height / 2, z], [width / 2, height / 2, (10 + (index % 2) * 4) / 2]);
+      this.addCollider(
+        context,
+        [x, height / 2, z],
+        [width / 2, height / 2, (10 + (index % 2) * 4) / 2],
+      );
     });
     if (signal.aborted) this.unload();
     return Promise.resolve();
