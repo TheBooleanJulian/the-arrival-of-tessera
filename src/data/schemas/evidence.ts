@@ -15,6 +15,10 @@ export const EvidenceSchema = z.object({
   title: z.string().min(1),
   kind: z.enum(EVIDENCE_KINDS),
   source: z.string().min(1),
+  /** Optional capture metadata; media bytes are stored separately from save metadata. */
+  subjectId: IdSchema.optional(),
+  locationId: IdSchema.optional(),
+  capturedAt: z.iso.datetime().optional(),
   observation: z.string().min(1),
   interpretation: z.string().min(1).optional(),
   confidence: z.enum(CONFIDENCE_LEVELS).optional(),
