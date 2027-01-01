@@ -22,7 +22,7 @@ export function validateContentRegistry(registry: ContentRegistry): ContentDiagn
   const diagnostics: ContentDiagnostic[] = [];
   const characterIds = collectIds(registry.characters, 'character', diagnostics);
   const districtIds = collectIds(registry.districts, 'district', diagnostics);
-  const evidenceIds = collectIds(registry.evidence, 'evidence', diagnostics);
+  collectIds(registry.evidence, 'evidence', diagnostics);
   const missionIds = collectIds(registry.missions, 'mission', diagnostics);
   const evidenceSubjects = new Set(registry.evidence.map((entry) => entry.subjectId ?? entry.id));
 
