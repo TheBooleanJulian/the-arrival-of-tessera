@@ -2,9 +2,7 @@ import { expect, test } from '@playwright/test';
 import { EXPECTED_AUTOPLAY_WARNING, readPosition, startGame } from './helpers';
 
 test.describe('Eastbank greybox', () => {
-  test('renders the Eastbank mission HUD after the splash and logs no errors', async ({
-    page,
-  }) => {
+  test('renders the Eastbank mission HUD after the splash and logs no errors', async ({ page }) => {
     const problems: string[] = [];
     page.on('console', (message) => {
       if (message.type() !== 'error' && message.type() !== 'warning') return;

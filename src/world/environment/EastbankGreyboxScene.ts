@@ -10,7 +10,10 @@ import {
   PlayerController,
 } from '@/gameplay/player/PlayerController';
 import { DEG_PER_RAD } from '@/shared/math';
-import { ChunkSceneAssembler, type ChunkAssetDefinition } from '@/world/streaming/ChunkSceneAssembler';
+import {
+  ChunkSceneAssembler,
+  type ChunkAssetDefinition,
+} from '@/world/streaming/ChunkSceneAssembler';
 import { ChunkStreamer } from '@/world/streaming/ChunkStreamer';
 import type { WorldChunk } from '@/data/schemas/worldSpace';
 
@@ -39,8 +42,18 @@ export class EastbankGreyboxScene implements SceneModule {
   private interactWasDown = false;
   private residentRequestMade = false;
   private readonly targets = [
-    { id: 'eastbank-old-shopfront', label: 'Photograph the old shopfront', position: new THREE.Vector3(-8, 0, -10.5), observation: 'The old shopfront and its layered repairs.' },
-    { id: 'eastbank-block-courtyard', label: 'Photograph the shared courtyard', position: new THREE.Vector3(7, 0, -3), observation: 'The shared courtyard and its everyday gathering space.' },
+    {
+      id: 'eastbank-old-shopfront',
+      label: 'Photograph the old shopfront',
+      position: new THREE.Vector3(-8, 0, -10.5),
+      observation: 'The old shopfront and its layered repairs.',
+    },
+    {
+      id: 'eastbank-block-courtyard',
+      label: 'Photograph the shared courtyard',
+      position: new THREE.Vector3(7, 0, -3),
+      observation: 'The shared courtyard and its everyday gathering space.',
+    },
   ];
   private prompt: string | null = null;
 
@@ -66,8 +79,12 @@ export class EastbankGreyboxScene implements SceneModule {
       assetKeys: ['eastbank-ground', 'eastbank-blocks', 'eastbank-shopfront', 'eastbank-courtyard'],
       neighbours: [],
     };
-    const assembler = new ChunkSceneAssembler(context, (key) => Promise.resolve(createGreyboxAsset(key)));
-    this.streamer = new ChunkStreamer([chunk], (entry, loadSignal) => assembler.load(entry, loadSignal));
+    const assembler = new ChunkSceneAssembler(context, (key) =>
+      Promise.resolve(createGreyboxAsset(key)),
+    );
+    this.streamer = new ChunkStreamer([chunk], (entry, loadSignal) =>
+      assembler.load(entry, loadSignal),
+    );
     await this.streamer.setActive([chunk.id]);
     if (signal.aborted) {
       this.unload();
@@ -96,8 +113,18 @@ export class EastbankGreyboxScene implements SceneModule {
     if (!this.player || !this.context) return;
     const keyX = (input.held.has('lookRight') ? 1 : 0) - (input.held.has('lookLeft') ? 1 : 0);
     const keyY = (input.held.has('lookDown') ? 1 : 0) - (input.held.has('lookUp') ? 1 : 0);
-    this.camera.applyInput({ x: input.look.x + keyX * KEY_LOOK_PIXELS_PER_SECOND * dt, y: input.look.y + keyY * KEY_LOOK_PIXELS_PER_SECOND * dt }, input.zoom);
-    const velocity = planarVelocity(moveAxesFromActions(input.held), this.camera.yawRadians, input.held.has('sprint'));
+    this.camera.applyInput(
+      {
+        x: input.look.x + keyX * KEY_LOOK_PIXELS_PER_SECOND * dt,
+        y: input.look.y + keyY * KEY_LOOK_PIXELS_PER_SECOND * dt,
+      },
+      input.zoom,
+    );
+    const velocity = planarVelocity(
+      moveAxesFromActions(input.held),
+      this.camera.yawRadians,
+      input.held.has('sprint'),
+    );
     this.player.fixedUpdate(velocity, dt);
 
     const interactDown = input.held.has('interact');
@@ -145,21 +172,33 @@ export class EastbankGreyboxScene implements SceneModule {
     if (position.distanceTo(residentPosition) <= INTERACTION_RANGE) {
       if (!this.residentRequestMade) {
         this.residentRequestMade = true;
-        this.options.onDialogue('Resident: They are changing the block frontage soon. Could you photograph the old shopfront and the shared courtyard before the work begins?');
-        this.context.events.emit('narrative.mission-event', { event: { type: 'interact', targetId: 'eastbank-resident' } });
+        this.options.onDialogue(
+          'Resident: They are changing the block frontage soon. Could you photograph the old shopfront and the shared courtyard before the work begins?',
+        );
+        this.context.events.emit('narrative.mission-event', {
+          event: { type: 'interact', targetId: 'eastbank-resident' },
+        });
         return;
       }
       const allPhotosNearby = this.targets.every((target) => this.captured.has(target.id));
       if (allPhotosNearby) {
-        this.context.events.emit('narrative.mission-event', { event: { type: 'return', targetId: 'eastbank-resident' } });
-        this.options.onDialogue('Resident: Thank you. These places matter because people have made a life around them. I will keep these photographs with the neighbourhood records.');
+        this.context.events.emit('narrative.mission-event', {
+          event: { type: 'return', targetId: 'eastbank-resident' },
+        });
+        this.options.onDialogue(
+          'Resident: Thank you. These places matter because people have made a life around them. I will keep these photographs with the neighbourhood records.',
+        );
       } else {
-        this.options.onDialogue('Resident: Please capture both the old shopfront and the shared courtyard, then come back to me.');
+        this.options.onDialogue(
+          'Resident: Please capture both the old shopfront and the shared courtyard, then come back to me.',
+        );
       }
       return;
     }
 
-    const target = this.targets.find((entry) => position.distanceTo(entry.position) <= INTERACTION_RANGE);
+    const target = this.targets.find(
+      (entry) => position.distanceTo(entry.position) <= INTERACTION_RANGE,
+    );
     if (target && !this.captured.has(target.id)) {
       void this.options.onPhoto(target.id, target.observation).then((stored) => {
         if (stored) this.captured.add(target.id);
@@ -176,10 +215,18 @@ export class EastbankGreyboxScene implements SceneModule {
     const residentPosition = new THREE.Vector3(1.5, 0, -8);
     let next: string | null = null;
     if (position.distanceTo(residentPosition) <= INTERACTION_RANGE) {
-      next = this.residentRequestMade ? 'Press E to return the photographs' : 'Press E to speak with the resident';
+      next = this.residentRequestMade
+        ? 'Press E to return the photographs'
+        : 'Press E to speak with the resident';
     } else {
-      const target = this.targets.find((entry) => position.distanceTo(entry.position) <= INTERACTION_RANGE && !this.captured.has(entry.id));
-      if (target) next = 'Press E to photograph: ' + (target.id === 'eastbank-old-shopfront' ? 'old shopfront' : 'shared courtyard');
+      const target = this.targets.find(
+        (entry) =>
+          position.distanceTo(entry.position) <= INTERACTION_RANGE && !this.captured.has(entry.id),
+      );
+      if (target)
+        next =
+          'Press E to photograph: ' +
+          (target.id === 'eastbank-old-shopfront' ? 'old shopfront' : 'shared courtyard');
     }
     if (next !== this.prompt) {
       this.prompt = next;
@@ -190,15 +237,28 @@ export class EastbankGreyboxScene implements SceneModule {
 
 function createGreyboxAsset(key: string): ChunkAssetDefinition {
   const root = new THREE.Group();
-  const colliders: Array<{ center: [number, number, number]; halfExtents: [number, number, number] }> = [];
-  const addBox = (name: string, position: [number, number, number], size: [number, number, number], color: number, solid = true) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({ color, roughness: 0.94 }));
+  const colliders: Array<{
+    center: [number, number, number];
+    halfExtents: [number, number, number];
+  }> = [];
+  const addBox = (
+    name: string,
+    position: [number, number, number],
+    size: [number, number, number],
+    color: number,
+    solid = true,
+  ) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(...size),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.94 }),
+    );
     mesh.name = name;
     mesh.position.set(...position);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     root.add(mesh);
-    if (solid) colliders.push({ center: position, halfExtents: [size[0] / 2, size[1] / 2, size[2] / 2] });
+    if (solid)
+      colliders.push({ center: position, halfExtents: [size[0] / 2, size[1] / 2, size[2] / 2] });
   };
   if (key === 'eastbank-ground') {
     addBox('walkable-ground', [0, -0.5, 0], [54, 1, 54], 0x858b88);
@@ -219,9 +279,16 @@ function createGreyboxAsset(key: string): ChunkAssetDefinition {
     addBox('courtyard-plaza', [7, -0.34, -3], [14, 0.12, 13], 0xa8a69d, false);
     addBox('courtyard-wall-north', [7, 0.6, -9.5], [14, 1.2, 0.45], 0x8d928c);
     addBox('courtyard-wall-east', [14, 0.6, -3], [0.45, 1.2, 13], 0x8d928c);
-    for (const [x, z] of [[3, -2], [10, -5], [5, 1]] as const) {
+    for (const [x, z] of [
+      [3, -2],
+      [10, -5],
+      [5, 1],
+    ] as const) {
       addBox('tree-trunk', [x, 1.1, z], [0.45, 2.2, 0.45], 0x6d6559, false);
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.35, 7, 5), new THREE.MeshStandardMaterial({ color: 0x849889, flatShading: true }));
+      const crown = new THREE.Mesh(
+        new THREE.SphereGeometry(1.35, 7, 5),
+        new THREE.MeshStandardMaterial({ color: 0x849889, flatShading: true }),
+      );
       crown.position.set(x, 3.1, z);
       root.add(crown);
     }
@@ -234,9 +301,15 @@ function createGreyboxAsset(key: string): ChunkAssetDefinition {
 
 function makeResident(): THREE.Group {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.75, 5, 8), new THREE.MeshStandardMaterial({ color: 0xd1b58b, roughness: 0.9 }));
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.32, 0.75, 5, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd1b58b, roughness: 0.9 }),
+  );
   body.position.y = 0.72;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc9a47f, flatShading: true }));
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.27, 8, 6),
+    new THREE.MeshStandardMaterial({ color: 0xc9a47f, flatShading: true }),
+  );
   head.position.y = 1.48;
   group.add(body, head);
   return group;

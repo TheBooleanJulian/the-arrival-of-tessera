@@ -15,14 +15,20 @@ export interface ChunkAssetDefinition {
   colliders?: readonly ChunkColliderDefinition[];
 }
 
-export type ChunkAssetResolver = (key: string, signal: AbortSignal) => Promise<ChunkAssetDefinition>;
+export type ChunkAssetResolver = (
+  key: string,
+  signal: AbortSignal,
+) => Promise<ChunkAssetDefinition>;
 
 /**
  * Converts authored chunk asset keys into scene objects and fixed Rapier colliders.
  * Asset resolution is injected so GLTF loading, caching and content hosting stay outside world rules.
  */
 export class ChunkSceneAssembler {
-  constructor(private readonly context: SceneContext, private readonly resolveAsset: ChunkAssetResolver) {}
+  constructor(
+    private readonly context: SceneContext,
+    private readonly resolveAsset: ChunkAssetResolver,
+  ) {}
 
   async load(chunk: WorldChunk, signal: AbortSignal): Promise<ChunkHandle> {
     const root = new THREE.Group();
@@ -32,7 +38,9 @@ export class ChunkSceneAssembler {
     const objects: THREE.Object3D[] = [];
 
     try {
-      const definitions = await Promise.all(chunk.assetKeys.map((key) => this.resolveAsset(key, signal)));
+      const definitions = await Promise.all(
+        chunk.assetKeys.map((key) => this.resolveAsset(key, signal)),
+      );
       if (signal.aborted) throw new DOMException('Chunk load cancelled: ' + chunk.id, 'AbortError');
 
       for (const definition of definitions) {
@@ -41,12 +49,11 @@ export class ChunkSceneAssembler {
         root.add(object);
         for (const collider of definition.colliders ?? []) {
           const body = this.context.physics.world.createRigidBody(
-            RAPIER.RigidBodyDesc.fixed()
-              .setTranslation(
-                chunk.origin[0] + collider.center[0],
-                chunk.origin[1] + collider.center[1],
-                chunk.origin[2] + collider.center[2],
-              ),
+            RAPIER.RigidBodyDesc.fixed().setTranslation(
+              chunk.origin[0] + collider.center[0],
+              chunk.origin[1] + collider.center[1],
+              chunk.origin[2] + collider.center[2],
+            ),
           );
           this.context.physics.world.createCollider(
             RAPIER.ColliderDesc.cuboid(...collider.halfExtents),

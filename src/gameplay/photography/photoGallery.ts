@@ -16,8 +16,27 @@ export interface PhotoGalleryEntry {
 export function buildPhotoGallery(captures: readonly PhotoCapture[]): PhotoGalleryEntry[] {
   return [...captures]
     .sort((a, b) => b.capturedAt.localeCompare(a.capturedAt) || a.id.localeCompare(b.id))
-    .map(({ id, capturedAt, source, districtId, locationId, subjectId, imageAssetKey, observation, evidenceId }) => ({
-      id, capturedAt, source, districtId, locationId, subjectId, imageAssetKey, observation,
-      ...(evidenceId ? { evidenceId } : {}),
-    }));
+    .map(
+      ({
+        id,
+        capturedAt,
+        source,
+        districtId,
+        locationId,
+        subjectId,
+        imageAssetKey,
+        observation,
+        evidenceId,
+      }) => ({
+        id,
+        capturedAt,
+        source,
+        districtId,
+        locationId,
+        subjectId,
+        imageAssetKey,
+        observation,
+        ...(evidenceId ? { evidenceId } : {}),
+      }),
+    );
 }
