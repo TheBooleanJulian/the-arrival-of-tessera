@@ -13,30 +13,31 @@ export interface SaveMigration {
   migrate(raw: Record<string, unknown>): Record<string, unknown>;
 }
 
-/** Version 1 is the first persisted format, so there are no migrations yet. Add them here in order. */
-export const SAVE_MIGRATIONS: readonly SaveMigration[] = [];
+/** Version 1 did not persist objective-level mission progress. */
+export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
+  {
+    from: 1,
+    to: 2,
+    migrate: (raw) => ({ ...raw, schemaVersion: 2, missionProgress: {} }),
+  },
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/**
- * Upgrades raw data one version at a time, then validates the result against the current schema.
- * Unknown, newer or corrupt data throws SaveFormatError. Nothing is silently discarded.
- */
+/** Upgrades raw data one version at a time, then validates the result against the current schema. */
 export function migrateSaveToCurrent(
   raw: unknown,
   migrations: readonly SaveMigration[] = SAVE_MIGRATIONS,
   target: number = CURRENT_SAVE_SCHEMA_VERSION,
 ): GameSave {
-  if (!isRecord(raw)) {
-    throw new SaveFormatError('Save data is not an object');
-  }
+  if (!isRecord(raw)) throw new SaveFormatError('Save data is not an object');
   const rawVersion = raw['schemaVersion'];
   if (typeof rawVersion !== 'number' || !Number.isInteger(rawVersion)) {
     throw new SaveFormatError('Save data has no valid schemaVersion');
   }
-  let version: number = rawVersion;
+  let version = rawVersion;
   if (version > target) {
     throw new SaveFormatError(`Save schema v${version} is newer than this build (v${target})`);
   }
@@ -44,12 +45,9 @@ export function migrateSaveToCurrent(
   let current: Record<string, unknown> = raw;
   while (version < target) {
     const step = migrations.find((candidate) => candidate.from === version);
-    if (!step) {
-      throw new SaveFormatError(`No migration from save schema v${version}`);
-    }
-    if (step.to <= version) {
+    if (!step) throw new SaveFormatError(`No migration from save schema v${version}`);
+    if (step.to <= version)
       throw new SaveFormatError(`Migration from v${version} does not move forward`);
-    }
     current = step.migrate(current);
     version = step.to;
   }

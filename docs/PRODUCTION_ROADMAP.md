@@ -106,6 +106,48 @@ Build one small Eastbank area and a limited route into a public location.
 - Done, in the technical test scene only: third-person movement with collision, the orbit camera, touch movement, look and zoom on the phone profile, and the save data architecture.
 - Not started: Eastbank geometry, Joey's presentation choice in play, one NPC with dialogue, phone capture and evidence journal, the anomaly, the consequential choice, and local save and load wired into play.
 
-**Phases 2 to 7:** not started. The narrative foundation (conditions, effects, dialogue validation, mission progression) exists as tested logic, and is not yet connected to the game.
+**Phase 2: core foundations implemented; integration incomplete.**
+- Done in code: mission framework, proposed Proof of Change content, evidence catalogue and journal read model, relationship state logic, district state store, narrative/world save adapters, dialogue runtime with flag/evidence-gated options, deterministic flag effects, unit test coverage, and a GitHub Actions verification workflow.
+- Not done: connect live gameplay interactions and camera capture to mission/evidence events; mount dialogue runtime in a player-facing UI; author relationship/district choice effects; player-facing journal UI; autosave orchestration; playable Eastbank integration. CI has been added but its first successful run is still pending.
+- See `PHASE_2_NARRATIVE_SYSTEMS.md` for the detailed implementation boundary.
+
+**Phase 3: world-production foundations implemented; production environments not complete.**
+- Done in code: validated district/chunk metadata, starter manifests for all five districts, cancellable chunk lifecycle manager, primitive district blockout scene target, and unit tests for manifest and streaming lifecycle.
+- Not done: production Eastbank geometry and route, modular GLB kits, real chunk asset/collider assembly, interiors, NPCs, lighting/audio, camera collision, physical-device profiling and memory/performance budgets. The blockout scene is a visual placeholder, not a playable district.
+
+**Phases 4 to 7:** not started.
 
 Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertical slice.
+
+
+### Additional status update (2027-01-02, implementation pass)
+
+**Phase 3 — further foundations added; still not complete.**
+- Added an injected chunk scene assembler that resolves authored asset keys, installs Three.js objects, registers fixed Rapier collider proxies and disposes both GPU and physics resources on unload or failed installation.
+- District blockout scenes now include ground/building collision proxies and restore the previous scene background when unloaded.
+- Still outstanding: authored Eastbank route and modular GLB assets, player/camera integration and traversal verification, interiors, NPCs, traffic/transit, ambient audio, camera occlusion, and representative physical-device profiling. The current scene target is still a blockout, not a finished navigable Eastbank slice.
+
+**Phase 4 — initial photography foundations started.**
+- Added validated photo-capture metadata, camera source and optional exposure metadata.
+- Added validated photography gig briefs and objective requirements.
+- Added pure gig acceptance/progression logic with subject and camera-source matching.
+- Added a newest-first gallery projection that references media keys without copying image bytes.
+- Still outstanding: in-world camera UI and capture flow, media blob repository and retention/quota policy, evidence/mission integration, gig board/client interactions, reward persistence and gallery UI. Mirrorless-camera free-exploration carry remains an owner decision and is intentionally unresolved.
+- See `PHASE_4_PHOTOGRAPHY.md` for the implementation boundary.
+
+
+### Further status update (2027-01-02)
+
+**Phase 4 — capture/media foundations expanded; not complete.**
+- Added an IndexedDB photo-media repository for image blobs, separate from JSON save metadata, with CRUD/list operations and a per-photo size guard.
+- Added a canvas capture service that stores a capture before emitting a semantic photograph mission event.
+- Added media repository tests.
+- Still outstanding: in-world camera/viewfinder UI, aggregate quota and retention policy, save metadata integration, narrative-store/evidence integration, gig board/client interactions, reward persistence and gallery UI.
+
+**Phase 5 — started.**
+- Added research schemas for records, hypotheses and capability maturity.
+- Added pure progression rules requiring reviewed evidence and independent sources before hypothesis acceptance.
+- Prevented future-research capabilities from being marked available in 2042.
+- Added unit tests for research progression and traversal restrictions.
+- Added a populated campaign mission bible and Phase 5 implementation plan.
+- The campaign bible is a proposed design baseline, not canon-approved content; most missions are design briefs and not yet implemented in game data.

@@ -2,11 +2,14 @@ import { create } from 'zustand';
 import type { Effect } from '@/data/schemas/narrative';
 import type { Mission } from '@/data/schemas/mission';
 import { applyEffects, type FlagMap } from '@/narrative/flags/applyEffects';
-import type { MissionProgressMap } from '@/narrative/missions/missionLogic';
+import {
+  recordMissionEvent,
+  type MissionEvent,
+  type MissionProgressMap,
+} from '@/narrative/missions/missionLogic';
 import { advanceNarrative } from './advanceNarrative';
 import type { FlagValue } from '@/shared/types/primitives';
 
-/** Narrative state that is saved. Evidence and missions are added alongside flags as they are built. */
 export interface NarrativeSnapshot {
   flags: FlagMap;
   missions: MissionProgressMap;
@@ -17,8 +20,11 @@ interface NarrativeStore extends NarrativeSnapshot {
   setFlag: (key: string, value: FlagValue) => void;
   applyEffects: (effects: readonly Effect[]) => void;
   discoverEvidence: (id: string) => void;
-  /** Re-evaluates missions against current flags and applies the effects of anything that completes. */
   advanceMissions: (missions: readonly Mission[]) => { activated: string[]; completed: string[] };
+  handleMissionEvent: (
+    event: MissionEvent,
+    missions: readonly Mission[],
+  ) => { activated: string[]; completed: string[] };
   replace: (snapshot: NarrativeSnapshot) => void;
   reset: () => void;
 }
@@ -49,6 +55,13 @@ export const useNarrativeStore = create<NarrativeStore>()((set, get) => ({
     set({ flags, missions: progress });
     return { activated, completed };
   },
+  handleMissionEvent: (event, missions) => {
+    const state = get();
+    const progress = recordMissionEvent(missions, state.missions, event);
+    const result = advanceNarrative(missions, { ...state, missions: progress });
+    set({ flags: result.flags, missions: result.missions });
+    return { activated: result.activated, completed: result.completed };
+  },
   replace: (snapshot) => {
     set({
       flags: snapshot.flags,
@@ -56,7 +69,5 @@ export const useNarrativeStore = create<NarrativeStore>()((set, get) => ({
       discoveredEvidenceIds: snapshot.discoveredEvidenceIds,
     });
   },
-  reset: () => {
-    set(EMPTY_SNAPSHOT);
-  },
+  reset: () => set(EMPTY_SNAPSHOT),
 }));

@@ -2,9 +2,10 @@ import { z } from 'zod';
 import { FlagKeySchema, FlagValueSchema, IdSchema } from '@/data/schemas/common';
 import { PresentationSchema } from '@/data/schemas/character';
 import { DistrictIdSchema, DistrictStateSchema } from '@/data/schemas/district';
+import { MissionProgressMapSchema } from '@/data/schemas/mission';
 
 /** Bump when the persisted shape changes, and add a migration in migrations.ts. */
-export const CURRENT_SAVE_SCHEMA_VERSION = 1;
+export const CURRENT_SAVE_SCHEMA_VERSION = 2;
 
 /** Three manual slots plus autosave (SAVE_SYSTEM.md, PROPOSED). */
 export const SAVE_SLOT_IDS = ['slot-1', 'slot-2', 'slot-3', 'autosave'] as const;
@@ -39,6 +40,7 @@ export const GameSaveSchema = z.object({
     completedMissionIds: z.array(IdSchema),
     activeMissionIds: z.array(IdSchema),
   }),
+  missionProgress: MissionProgressMapSchema,
   narrativeFlags: z.record(FlagKeySchema, FlagValueSchema),
   relationships: z.record(IdSchema, z.record(IdSchema, z.union([z.number(), z.string()]))),
   districtStates: z.record(DistrictIdSchema, DistrictStateSchema),
