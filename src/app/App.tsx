@@ -16,6 +16,7 @@ export function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [dialogue, setDialogue] = useState<string | null>(null);
   const [missions, setMissions] = useState<MissionJournalEntry[]>([]);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function App() {
       canvas, container: stage, signal: controller.signal,
       onStats: (stats) => useDebugStore.getState().setStats(stats),
       onPrompt: setPrompt,
+      onDialogue: setDialogue,
       onMissionJournal: setMissions,
       onNotice: setNotice,
     }).then((game) => {
@@ -79,6 +81,7 @@ export function App() {
               ))}
               <p className="mission-panel__hint">WASD move · E interact · Shift run · Drag to look · Wheel to zoom</p>
             </section>
+            {dialogue && <div className="dialogue-panel" role="status">{dialogue}</div>}
             {prompt && <div className="interaction-prompt" role="status">{prompt}</div>}
             {notice && <div className="game-notice" role="status">{notice}</div>}
             <DevHud />
