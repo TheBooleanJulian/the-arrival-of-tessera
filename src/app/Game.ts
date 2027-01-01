@@ -32,6 +32,7 @@ export interface GameOptions {
   signal: AbortSignal;
   onStats: (stats: RuntimeStats) => void;
   onPrompt: (prompt: string | null) => void;
+  onDialogue: (message: string | null) => void;
   onMissionJournal: (entries: MissionJournalEntry[]) => void;
   onNotice: (message: string) => void;
 }
@@ -144,6 +145,7 @@ export class Game {
       const media = new IndexedDbPhotoMediaRepository();
       await sceneManager.activate(new EastbankGreyboxScene({
         onPrompt: options.onPrompt,
+        onDialogue: options.onDialogue,
         onPhoto: async (subjectId, observation) => {
           try {
             const record = await capturePhoto({
