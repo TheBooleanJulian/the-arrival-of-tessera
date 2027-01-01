@@ -11,7 +11,7 @@ const hypothesis = ResearchHypothesisSchema.parse({ id: 'extra-coordinate', stat
 describe('research progression', () => {
   it('does not accept a hypothesis before cited records are reviewed', () => {
     expect(canAcceptHypothesis(EMPTY_RESEARCH_STATE, hypothesis, records)).toBe(false);
-    const reviewed = reviewResearchRecord(reviewResearchRecord(EMPTY_RESEARCH_STATE, records[0]), records[1]);
+    const reviewed = reviewResearchRecord(reviewResearchRecord(EMPTY_RESEARCH_STATE, records[0]!), records[1]!);
     expect(canAcceptHypothesis(reviewed, hypothesis, records)).toBe(true);
     expect(acceptHypothesis(reviewed, hypothesis, records).acceptedHypothesisIds).toEqual(['extra-coordinate']);
   });
