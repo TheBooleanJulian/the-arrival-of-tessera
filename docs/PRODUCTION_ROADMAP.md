@@ -118,3 +118,19 @@ Build one small Eastbank area and a limited route into a public location.
 **Phases 4 to 7:** not started.
 
 Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertical slice.
+
+
+### Additional status update (2027-01-02, implementation pass)
+
+**Phase 3 — further foundations added; still not complete.**
+- Added an injected chunk scene assembler that resolves authored asset keys, installs Three.js objects, registers fixed Rapier collider proxies and disposes both GPU and physics resources on unload or failed installation.
+- District blockout scenes now include ground/building collision proxies and restore the previous scene background when unloaded.
+- Still outstanding: authored Eastbank route and modular GLB assets, player/camera integration and traversal verification, interiors, NPCs, traffic/transit, ambient audio, camera occlusion, and representative physical-device profiling. The current scene target is still a blockout, not a finished navigable Eastbank slice.
+
+**Phase 4 — initial photography foundations started.**
+- Added validated photo-capture metadata, camera source and optional exposure metadata.
+- Added validated photography gig briefs and objective requirements.
+- Added pure gig acceptance/progression logic with subject and camera-source matching.
+- Added a newest-first gallery projection that references media keys without copying image bytes.
+- Still outstanding: in-world camera UI and capture flow, media blob repository and retention/quota policy, evidence/mission integration, gig board/client interactions, reward persistence and gallery UI. Mirrorless-camera free-exploration carry remains an owner decision and is intentionally unresolved.
+- See `PHASE_4_PHOTOGRAPHY.md` for the implementation boundary.
