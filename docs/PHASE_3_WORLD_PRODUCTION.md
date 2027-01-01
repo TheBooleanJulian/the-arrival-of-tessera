@@ -42,3 +42,12 @@ Phase 3 is complete only when the Eastbank route is a coherent navigable environ
 ## Validation
 
 Added unit tests cover manifest validation and streamer lifecycle. Run `npm run verify` before merge. These foundations are not evidence that the world has been built or performance-tested.
+
+
+## Additional implementation pass
+
+- Added an injected chunk scene assembler. It resolves each manifest asset key, installs the resulting Three.js objects, registers fixed Rapier cuboid colliders, and returns an idempotent unload handle.
+- The assembler disposes scene resources and removes registered physics bodies on normal unload or failed/aborted installation.
+- Improved the district blockout target with fixed collision proxies for the ground and building masses. It now restores the scene's previous background and removes its physics bodies during unload.
+
+These changes complete more of the reusable streaming/assembly infrastructure, but they do not complete the Eastbank production environment or make the blockout scene player-navigable. Asset definitions, a production Eastbank route, player/camera integration and physical-device profiling remain outstanding.
