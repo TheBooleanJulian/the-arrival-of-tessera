@@ -61,7 +61,7 @@ Build a 20–30 minute Eastbank vertical slice that demonstrates movement, inter
 | Eastbank slice, dialogue, phone, photography, evidence           | Not started                                                    |
 | Audio, bundled brand fonts, CI                                   | Not started                                                    |
 
-See `CHANGELOG.md` for what changed and `docs/PRODUCTION_ROADMAP.md` for the plan.
+See the versioning and release gates in `docs/PRODUCTION_ROADMAP.md` for milestone numbering and `docs/PRODUCTION_ROADMAP.md` for the plan.
 
 ## Getting started
 
