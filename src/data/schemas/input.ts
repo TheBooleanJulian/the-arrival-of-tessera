@@ -14,6 +14,7 @@ export const ACTION_IDS = [
   'lookRight',
   'lookUp',
   'lookDown',
+  'interact',
 ] as const;
 
 export const ActionIdSchema = z.enum(ACTION_IDS);
