@@ -66,3 +66,17 @@ Build one small Eastbank area and a limited route into a public location.
 
 ## Production gates
 Do not expand to all districts before the vertical slice proves the core loop. Do not add a complex city simulation. Do not integrate cloud sync before local saves are reliable. Do not create large quantities of final art before the visual target and asset pipeline are validated.
+
+## Status (foundation, 2027-01-01)
+
+**Phase 0: mostly done.**
+- Done: package manager and conventions (npm, see D1); Vite, TypeScript and React app; Three.js renderer lifecycle and a basic scene; input abstraction; linting, formatting, unit, integration and browser tests; docs kept in sync.
+- Not done: CI (GitHub Actions) is not configured, so checks run locally only; logging is console output only; the asset naming, scale and import conventions are not written down yet.
+
+**Phase 1: started, not complete.**
+- Done, in the technical test scene only: third-person movement with collision, the orbit camera, and the save data architecture.
+- Not started: Eastbank geometry, Joey's presentation choice in play, one NPC with dialogue, phone capture and evidence journal, the anomaly, the consequential choice, and local save and load wired into play.
+
+**Phases 2 to 7:** not started. The narrative foundation (conditions, effects, dialogue validation, mission progression) exists as tested logic, and is not yet connected to the game.
+
+Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertical slice.

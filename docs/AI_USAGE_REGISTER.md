@@ -28,8 +28,25 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Model | GPT-6; exact consumer snapshot not exposed |
 | Category | Game design / documentation |
 | Task | Consolidation of user-approved game concept, design decisions and development starter documentation |
-| Files | Initial `docs/` starter pack; update with commit reference after repository import |
+| Files | Initial `docs/` starter pack; committed to `dev` as `3507e52` (repository import) |
 | Human review | Project owner review required |
+| Outcome | Pending |
+| Disclosure | AI-assisted; human-authored decisions remain authoritative |
+
+## Project foundation record
+
+| Field | Entry |
+|---|---|
+| Record ID | AI-0002 |
+| Date | 2027-01-01 |
+| Provider | Anthropic |
+| Product/interface | Claude Code |
+| Model | claude-haiku-5-5; exact snapshot not exposed |
+| Category | Code (engine, gameplay, narrative logic, save layer, tests, tooling); documentation |
+| Task | Project foundation from the initial development brief: repository inspection, build and test tooling, engine foundation, technical test scene, unit, integration and browser tests, and documentation updates |
+| Files | `src/`, `tests/`, `index.html`, build, lint and test configuration, `AGENTS.md`, `CHANGELOG.md`, `README.md` and the updates to `docs/`. `public/tbj-splash.js` is copied unmodified from the shared splash build, not AI-generated |
+| Commit/PR | Branch `feature/project-foundation`, PR into `dev` (commit reference added when pushed) |
+| Human review | Pending: project owner review required |
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
 

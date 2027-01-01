@@ -55,3 +55,34 @@ See `SAVE_SYSTEM.md`. Local IndexedDB is the default. Cloud save is optional and
 
 ## Definition of done for a feature
 A feature is done when its behaviour is implemented, content is validated, relevant tests pass, failure states are handled, accessibility has been considered, and documentation is updated where architecture or player-facing behaviour changes.
+
+## Dependency baseline (foundation, 2027-01-01)
+
+Pinned in `package.json` with `package-lock.json`. Each dependency was either named in the brief
+or chosen for a stated need. See `DECISIONS_AND_OPEN_QUESTIONS.md` for the reasons.
+
+| Package | Version | Purpose |
+|---|---|---|
+| `three` | 0.188.0 | 3D rendering, scene graph, cameras and geometry (brief) |
+| `@dimforge/rapier3d-compat` | 0.21.0 | Physics and the kinematic character controller (brief; same package as `straits-run`) |
+| `react`, `react-dom` | 19.3.1 | 2D UI only (brief) |
+| `zustand` | 5.1.1 | Scoped UI and narrative stores (brief) |
+| `zod` | 4.6.7 | Runtime validation of content and save data (brief) |
+| `vite` | 8.4.6 | Development server and production build |
+| `@vitejs/plugin-react` | 6.4.0 | JSX transform for the React shell |
+| `typescript` | 6.0.3 | Strict type checking (see D2 for why not 7.x) |
+| `vitest` | 5.1.2 | Unit and integration tests in Node |
+| `@playwright/test` | 1.66.1 | Browser end-to-end tests |
+| `fake-indexeddb` | 6.2.9 | IndexedDB in Node tests (dev only) |
+| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-config-prettier`, `globals` | see `package.json` | Linting, including the React hooks rules |
+| `prettier` | 3.10.3 | Formatting |
+| `@types/three`, `@types/react`, `@types/react-dom`, `@types/node` | see `package.json` | Typings (`@types/node` for the config files only) |
+
+**Deliberately not added:** a UI kit, a state-machine library, an IndexedDB wrapper (`idb`), the Supabase
+client (cloud saves are not built), a font package (fonts are not bundled yet) and an audio library
+(Web Audio is not built yet). Each is added only when its feature is built.
+
+### Build and test budgets (measured)
+- Production bundle: about 5.2 MB minified (1.9 MB gzipped). Most of it is the Rapier compat build,
+  which embeds a 3.1 MB WASM as base64. Target for the slice: reduce this, or justify it in the log.
+- Warning threshold `build.chunkSizeWarningLimit` is set to 6000 KB so a further jump still warns.

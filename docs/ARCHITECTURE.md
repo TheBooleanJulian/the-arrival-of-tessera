@@ -115,3 +115,38 @@ If a second browser game (such as SHIN SEKAI or STRAITS RUN) later shares infras
 - **Godot Web export:** capable engine, but this project prioritises browser-native integration and a maintainable web stack.
 - **Raw WebGL:** too much engine work for the project scope.
 - **React-driven 3D scene:** avoid coupling render updates to React reconciliation; use Three.js directly.
+
+## Implementation status (foundation, 2027-01-01)
+
+Implemented and verified: the engine loop and renderer lifecycle, physics wrapper, input actions,
+asset cache, scene manager, player controller, orbit camera, the technical test scene, narrative
+conditions, effects, dialogue-graph validation, mission progression, the save schema, migrations, the
+IndexedDB store and the cloud boundary (not configured). See `CHANGELOG.md` and `README.md` for the
+current list and for what is not built.
+
+### Layout: where the code departs from the proposed tree
+- `src/ui/theme/` is added for the design tokens (brand `tokens/unified.json`). The proposed tree has no theme folder.
+- `src/narrative/flags/`, `src/narrative/state/` and `src/narrative/missions/` hold the flag effects, the combined advance step and mission progression. Their names are more specific than the proposed `choices/` and `relationships/`.
+- `src/world/environment/DevTestScene.ts` is a technical test scene, not a district. Districts are not built yet.
+- `src/data/schemas/` holds the Zod schemas, and `src/data/content/` and `src/data/config/` hold validated content and configuration. Save schemas live with the save system in `src/systems/save/`.
+- `src/app/` holds the composition root (`Game.ts`), the React shell and the runtime-stats store. Gameplay and narrative code never import from `src/app/`.
+- Empty documented folders carry a `.gitkeep` until their first file exists.
+
+### Dependency direction
+`shared` and `data` are leaves. `narrative` depends on `data` and `shared`, never on rendering. `engine`
+depends on `shared` and defines the `SceneModule` contract. `gameplay` and `world` depend on `engine`.
+`app` wires everything. `ui` depends on `app`'s stats store only. Checked by inspection, not by tooling:
+the build does not detect import cycles, so an automated cycle check is an open item.
+
+### Fixed step and interpolation
+Simulation runs at 60 Hz (`FIXED_STEP_SECONDS`), with at most five steps per frame and frames clamped to
+0.25 s. Physics steps once per simulation step. Rendering uses the leftover time as `alpha` to blend the
+last two positions.
+
+### Save architecture in code
+- Writes go through one IndexedDB transaction that checks the stored revision, writes the previous
+  version to a backup store, then writes the new version.
+- Loads run the migration chain and validate the result. Corrupt or newer data throws, and nothing is
+  silently discarded.
+- The cloud adapter is an interface. Its only implementation reports "not configured" and rejects every
+  call. The Supabase adapter is not built yet.
