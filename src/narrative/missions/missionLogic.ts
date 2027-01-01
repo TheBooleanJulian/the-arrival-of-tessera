@@ -84,7 +84,7 @@ export function refreshMissions(
     let status = current.status;
     const done = new Set(current.completedObjectiveIds);
 
-    if (status === 'locked' && mission.prerequisites.every((condition) => evaluateCondition(condition, flags))) {
+    if (status === 'locked' && (mission.prerequisites ?? []).every((condition) => evaluateCondition(condition, flags))) {
       status = 'active';
       activated.push(mission.id);
       effects.push(...(mission.onStart ?? []));
