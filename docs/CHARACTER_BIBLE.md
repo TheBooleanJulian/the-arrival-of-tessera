@@ -3,7 +3,7 @@
 ## Joey Tan
 
 **Role:** Player protagonist  
-**Age:** 27–30 (exact age TBD)  
+**Age:** 29 (confirmed, D20)  
 **Gender:** Player-selectable male or female presentation  
 **Name:** Joey Tan (fixed across presentations)  
 **Occupation:** Administrative operations executive at a medium-sized Meridian Central company  
