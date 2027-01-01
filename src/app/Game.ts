@@ -144,20 +144,23 @@ export class Game {
       const media = new IndexedDbPhotoMediaRepository();
       await sceneManager.activate(new EastbankGreyboxScene({
         onPrompt: options.onPrompt,
-        onPhoto: (subjectId, observation) => {
-          void capturePhoto({
+        onPhoto: async (subjectId, observation) => {
+          try {
+            const record = await capturePhoto({
             id: crypto.randomUUID(), source: 'phone', districtId: 'eastbank',
             locationId: 'eastbank', subjectId, observation, canvas: handle.renderer.domElement,
             media, events,
-          }).then((record) => {
+          });
             const evidence = EVIDENCE.find((entry) => entry.subjectId === subjectId);
             if (evidence) useNarrativeStore.getState().discoverEvidence(evidence.id);
             if (currentSave) currentSave = { ...currentSave, photographIds: [...new Set([...currentSave.photographIds, record.id])] };
             notifyNarrative();
             options.onNotice('Photograph saved: ' + subjectId.replaceAll('-', ' '));
-          }).catch((error: unknown) => {
+            return true;
+          } catch (error) {
             options.onNotice('Photo capture failed: ' + (error instanceof Error ? error.message : String(error)));
-          });
+            return false;
+          }
         },
       }));
       throwIfAborted(options.signal);
