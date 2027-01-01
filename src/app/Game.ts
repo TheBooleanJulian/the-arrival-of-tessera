@@ -121,7 +121,9 @@ export class Game {
           ...currentSave,
           revision: currentSave.revision + 1,
           updatedAt: new Date().toISOString(),
-          ...(playerPosition ? { player: { ...currentSave.player, districtId: 'eastbank' as const, locationId: 'eastbank-greybox', position: [playerPosition.x, playerPosition.y, playerPosition.z] as [number, number, number] } } : {}),
+          player: playerPosition
+            ? { ...currentSave.player, districtId: 'eastbank' as const, locationId: 'eastbank-greybox', position: [playerPosition.x, playerPosition.y, playerPosition.z] as [number, number, number] }
+            : currentSave.player,
         };
         currentSave = withNarrativeSnapshot(updated, useNarrativeStore.getState());
         const nextSave = currentSave;
