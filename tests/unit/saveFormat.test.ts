@@ -29,7 +29,7 @@ function sampleSave(overrides: Partial<GameSave> = {}): GameSave {
 }
 
 describe('new game save', () => {
-  it('creates a valid v1 save for either presentation, with Joey as the player', () => {
+  it('creates a valid v2 save for either presentation, with Joey as the player', () => {
     const female = createNewGameSave({
       saveId: 's',
       slotId: 'slot-1',
@@ -86,19 +86,26 @@ describe('save migration', () => {
     expect(() => migrateSaveToCurrent(broken)).toThrow(SaveFormatError);
   });
 
+  it('migrates v1 saves by adding an empty mission progress map', () => {
+    const current = sampleSave();
+    const { missionProgress: _missionProgress, schemaVersion: _schemaVersion, ...legacyFields } = current;
+    void _missionProgress;
+    void _schemaVersion;
+    const legacy = { ...legacyFields, schemaVersion: 1 };
+    expect(migrateSaveToCurrent(legacy)).toEqual(current);
+  });
+
   it('runs a migration chain one version at a time', () => {
-    const v1 = sampleSave();
-    const { schemaVersion: _ignored, ...rest } = v1;
-    void _ignored;
+    const current = sampleSave();
+    const { missionProgress: _missionProgress, schemaVersion: _schemaVersion, ...rest } = current;
+    void _missionProgress;
+    void _schemaVersion;
     const legacy = { ...rest, schemaVersion: 0 };
     const chain: SaveMigration[] = [
-      {
-        from: 0,
-        to: 1,
-        migrate: (raw) => ({ ...raw, schemaVersion: 1 }),
-      },
+      { from: 0, to: 1, migrate: (raw) => ({ ...raw, schemaVersion: 1 }) },
+      { from: 1, to: 2, migrate: (raw) => ({ ...raw, schemaVersion: 2, missionProgress: {} }) },
     ];
-    expect(migrateSaveToCurrent(legacy, chain, 1)).toEqual(v1);
+    expect(migrateSaveToCurrent(legacy, chain, 2)).toEqual(current);
   });
 
   it('reports a gap in the migration chain', () => {
