@@ -87,7 +87,7 @@ export function refreshMissions(
     if (status === 'locked' && mission.prerequisites.every((condition) => evaluateCondition(condition, flags))) {
       status = 'active';
       activated.push(mission.id);
-      effects.push(...mission.onStart);
+      effects.push(...(mission.onStart ?? []));
     }
 
     if (status === 'active') {
@@ -96,7 +96,7 @@ export function refreshMissions(
           done.add(objective.id);
         }
       }
-      if (mission.objectives.filter((objective) => objective.required).every((objective) => done.has(objective.id))) {
+      if (mission.objectives.filter((objective) => objective.required !== false).every((objective) => done.has(objective.id))) {
         status = 'completed';
         completed.push(mission.id);
         effects.push(...mission.onComplete);
