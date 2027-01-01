@@ -26,10 +26,21 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testMatch: /devScene\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 720 },
         // Brand default is dark. Pinned so screenshots show the identity, not the OS setting.
+        colorScheme: 'dark',
+        launchOptions: { args: webglArgs, executablePath },
+      },
+    },
+    {
+      // A touch phone: touch events, coarse pointer, and mobile viewport. Desktop keys are not used.
+      name: 'mobile-chromium',
+      testMatch: /mobile\.spec\.ts/,
+      use: {
+        ...devices['Pixel 7'],
         colorScheme: 'dark',
         launchOptions: { args: webglArgs, executablePath },
       },

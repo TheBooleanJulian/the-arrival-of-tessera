@@ -1,34 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Parses "x, y, z" from the HUD position row. */
-async function readPosition(page: Page): Promise<{ x: number; y: number; z: number }> {
-  const text = await page.getByTestId('hud-position').innerText();
-  const [x, y, z] = text.split(',').map((part) => Number.parseFloat(part));
-  if (x === undefined || y === undefined || z === undefined || [x, y, z].some(Number.isNaN)) {
-    throw new Error(`Could not parse player position: "${text}"`);
-  }
-  return { x, y, z };
-}
-
-/**
- * The shared splash runs first and any key skips it. Input is only enabled once the splash is gone,
- * so tests wait for the HUD, which appears at that point.
- */
-async function startGame(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.waitForSelector('canvas.stage__canvas');
-  // Before the splash ends, the HUD (and so the game's UI) must not be shown.
-  await expect(page.getByTestId('dev-hud')).toHaveCount(0);
-  await page.keyboard.press('Space');
-  await expect(page.getByTestId('dev-hud')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('hud-fps')).not.toHaveText(/^0 fps$/);
-}
-
-/**
- * Chrome blocks audio until a user gesture. The splash plays its jingle only after one, so this
- * warning is expected on load and is not a fault. Every other error or warning still fails the test.
- */
-const EXPECTED_AUTOPLAY_WARNING = /AudioContext was not allowed to start/;
+import { expect, test } from '@playwright/test';
+import { EXPECTED_AUTOPLAY_WARNING, readPosition, startGame } from './helpers';
 
 test.describe('dev test scene', () => {
   test('renders after the splash, shows the HUD and footer, and logs no errors', async ({
@@ -50,6 +21,8 @@ test.describe('dev test scene', () => {
     expect(box?.width ?? 0).toBeGreaterThan(200);
     expect(box?.height ?? 0).toBeGreaterThan(200);
     await expect(page.getByTestId('hud-grounded')).toHaveText('yes');
+    // Pointer devices get no touch controls.
+    await expect(page.getByTestId('touch-stick')).toHaveCount(0);
 
     await page.screenshot({ path: 'docs/screenshots/dev-scene.png' });
     expect(problems).toEqual([]);
