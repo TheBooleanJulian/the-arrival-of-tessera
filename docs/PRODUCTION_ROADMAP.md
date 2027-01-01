@@ -194,3 +194,19 @@ The agent-ready dependency plan is now documented in [AGENT_WORKSTREAMS.md](./AG
 - Added mission event integration tests and updated browser test expectations.
 
 **Phase 1 remains in progress.** The first CI attempt reached ESLint and failed on three `require-await` violations; this is a code-quality failure, not a dependency-install failure. A follow-up branch removes those unnecessary async wrappers and aligns the CI Node runtime with the installed dependency engine requirements. The full mission sequence still requires automated and manual desktop/mobile verification. This is a greybox prototype, not production modelling. Production meshes, materials, animation and visual polish are deferred to Phase 3A.
+
+
+## Versioning and release gates
+
+The project follows Semantic Versioning with prereleases during development. Use `MAJOR.MINOR.PATCH-alpha.N` for active implementation, `-beta.N` for feature-complete validation, and `-rc.N` for release candidates. Before 1.0.0, breaking save/schema/runtime changes increment MINOR; compatible fixes increment PATCH.
+
+| Version | Milestone | Gate |
+| --- | --- | --- |
+| 0.1.0 | Engine and systems foundation | Initial technical foundation |
+| 0.2.0-alpha.1 | Eastbank greybox integration | Integrated prototype; CI/browser verification pending |
+| 0.2.0-beta.1 | Phase 1 vertical-slice candidate | Mission loop, evidence, choice and save/load verified on desktop and mobile |
+| 0.2.0 | Phase 1 vertical-slice milestone | All acceptance and regression gates pass |
+| 0.3.0-alpha.1 | Phase 2 narrative integration | Runtime composition, content validation, journal/dialogue UI and autosave integration |
+| 0.4.0-alpha.1 | Phase 3A world production | Validated asset pipeline and first production Eastbank kit |
+
+These are planned identifiers, not claims that gates have passed. Keep `package.json` and `package-lock.json` versions aligned, maintain a dated changelog entry, and create Git tags only after the corresponding gate passes. Current prerelease: **0.2.0-alpha.1**; no stable 0.2.0 tag is authorised yet.
