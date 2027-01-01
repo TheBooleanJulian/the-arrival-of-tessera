@@ -1,6 +1,6 @@
 # Phase 4 — Photography and Side Activities
 
-**Status:** Initial domain foundations implemented; camera interaction, media persistence and playable gigs are not complete.
+**Status:** Capture service and local media repository foundations implemented; player-facing camera, gig and gallery experiences remain incomplete.
 
 ## Design constraints
 
