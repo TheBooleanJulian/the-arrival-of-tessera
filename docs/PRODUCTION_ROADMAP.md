@@ -106,6 +106,11 @@ Build one small Eastbank area and a limited route into a public location.
 - Done, in the technical test scene only: third-person movement with collision, the orbit camera, touch movement, look and zoom on the phone profile, and the save data architecture.
 - Not started: Eastbank geometry, Joey's presentation choice in play, one NPC with dialogue, phone capture and evidence journal, the anomaly, the consequential choice, and local save and load wired into play.
 
-**Phases 2 to 7:** not started. The narrative foundation (conditions, effects, dialogue validation, mission progression) exists as tested logic, and is not yet connected to the game.
+**Phase 2: core foundations implemented; integration incomplete.**
+- Done in code: mission framework, proposed Proof of Change content, evidence catalogue and journal read model, relationship state logic, district state store, narrative/world save adapters, and unit test coverage.
+- Not done: connect live gameplay interactions, camera capture and dialogue to mission/evidence events; author choice effects for relationships and districts; player-facing journal UI; autosave orchestration; playable Eastbank integration.
+- See `PHASE_2_NARRATIVE_SYSTEMS.md` for the detailed implementation boundary.
+
+**Phases 3 to 7:** not started.
 
 Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertical slice.
