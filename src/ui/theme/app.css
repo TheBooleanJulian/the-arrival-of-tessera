@@ -225,3 +225,78 @@ body {
     animation-duration: 0ms !important;
   }
 }
+
+
+.mission-panel {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--space-4) + env(safe-area-inset-top));
+  left: calc(var(--space-4) + env(safe-area-inset-left));
+  width: min(360px, calc(100% - 2 * var(--space-4)));
+  max-height: min(62%, 520px);
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: rgba(11, 14, 26, 0.9);
+  color: #e8ecff;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.mission-panel__eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--color-cyan-ink);
+  font: 600 10px/14px var(--font-display);
+  letter-spacing: .12em;
+}
+.mission-panel h1 {
+  margin: 0;
+  font: 600 21px/27px var(--font-display);
+}
+.mission-panel__description {
+  margin: var(--space-2) 0 var(--space-3);
+  color: #b7bfdc;
+  font-size: 12px;
+  line-height: 17px;
+}
+.mission-objectives {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 17px;
+}
+.mission-objectives li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.mission-objectives li.is-complete { color: #8dd8c1; text-decoration: line-through; }
+.mission-panel__hint {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-line);
+  color: #9ca5d4;
+  font-size: 11px;
+}
+.interaction-prompt, .game-notice {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 11px 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: rgba(11, 14, 26, .94);
+  color: #e8ecff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+.game-notice { bottom: calc(76px + env(safe-area-inset-bottom)); border-color: var(--color-cyan-ink); }
+@media (max-width: 600px) {
+  .mission-panel { width: min(260px, calc(100% - 2 * var(--space-4))); padding: var(--space-3); max-height: 48%; }
+  .mission-panel h1 { font-size: 18px; }
+  .mission-panel__hint { font-size: 10px; }
+  .interaction-prompt { bottom: calc(148px + env(safe-area-inset-bottom)); }
+}
