@@ -320,3 +320,24 @@ body {
   opacity: .9;
 }
 .touch-interact:active { background: var(--color-cyan-ink); color: var(--color-on-accent); }
+
+.dialogue-panel {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(620px, calc(100% - 32px));
+  padding: 16px 18px;
+  border: 1px solid var(--color-line-strong);
+  border-left: 3px solid var(--color-cyan-ink);
+  border-radius: var(--radius-md);
+  background: rgba(11, 14, 26, .96);
+  color: #e8ecff;
+  font-size: 14px;
+  line-height: 21px;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .dialogue-panel { bottom: calc(190px + env(safe-area-inset-bottom)); font-size: 12px; line-height: 18px; }
+}
