@@ -5,7 +5,6 @@ import type { SceneContext, SceneDebugInfo, SceneModule } from '@/engine/scene/S
 import { OrbitCamera } from '@/gameplay/camera/OrbitCamera';
 import { moveAxesFromActions, planarVelocity } from '@/gameplay/player/playerMovement';
 import {
-  PLAYER_CENTER_HEIGHT,
   PLAYER_HALF_HEIGHT,
   PLAYER_RADIUS,
   PlayerController,
@@ -64,7 +63,7 @@ export class EastbankGreyboxScene implements SceneModule {
       label: 'Eastbank residential courtyard and shops',
       origin: [0, 0, 0],
       bounds: [72, 24, 72],
-      assetKeys: ['eastbank-ground', 'eastbank-blocks', 'eastbank-shopfront', 'eastbank-courtyard', 'eastbank-markers'],
+      assetKeys: ['eastbank-ground', 'eastbank-blocks', 'eastbank-shopfront', 'eastbank-courtyard'],
       neighbours: [],
     };
     const assembler = new ChunkSceneAssembler(context, async (key) => createGreyboxAsset(key));
