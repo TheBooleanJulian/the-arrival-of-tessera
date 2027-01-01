@@ -111,6 +111,10 @@ Build one small Eastbank area and a limited route into a public location.
 - Not done: connect live gameplay interactions and camera capture to mission/evidence events; mount dialogue runtime in a player-facing UI; author relationship/district choice effects; player-facing journal UI; autosave orchestration; playable Eastbank integration. CI has been added but its first successful run is still pending.
 - See `PHASE_2_NARRATIVE_SYSTEMS.md` for the detailed implementation boundary.
 
-**Phases 3 to 7:** not started.
+**Phase 3: world-production foundations implemented; production environments not complete.**
+- Done in code: validated district/chunk metadata, starter manifests for all five districts, cancellable chunk lifecycle manager, primitive district blockout scene target, and unit tests for manifest and streaming lifecycle.
+- Not done: production Eastbank geometry and route, modular GLB kits, real chunk asset/collider assembly, interiors, NPCs, lighting/audio, camera collision, physical-device profiling and memory/performance budgets. The blockout scene is a visual placeholder, not a playable district.
+
+**Phases 4 to 7:** not started.
 
 Exit criteria for Phase 1 are not met. Do not treat the test scene as the vertical slice.
