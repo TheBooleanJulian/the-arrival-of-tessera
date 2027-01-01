@@ -1,0 +1,82 @@
+/*
+ * Design tokens from thebooleanjulian-brand/tokens/unified.json (Julian Unified UI, global default).
+ * Change values here only when the brand tokens change. Components read these variables, never raw hex.
+ * Dark is the default. Light follows the OS on first launch (see main.tsx).
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #05060d;
+  --color-surface: #0b0e1a;
+  --color-surface-raised: #121629;
+  --color-surface-overlay: #1a2040;
+  --color-scrim: rgba(2, 3, 8, 0.72);
+  --color-line: #262d52;
+  --color-line-strong: #6370b6;
+
+  --color-ink: #e8ecff;
+  --color-ink-muted: #9ca5d4;
+  --color-ink-faint: #8089bd;
+
+  --color-cyan: #00e5ff;
+  --color-magenta: #ff2bd6;
+  --color-cyan-ink: #19e6ff;
+  --color-magenta-ink: #ff6be2;
+  --color-cyan-tint: rgba(0, 229, 255, 0.1);
+  --color-magenta-tint: rgba(255, 43, 214, 0.12);
+  --color-on-accent: #02101a;
+
+  --color-success: #2de2a6;
+  --color-warning: #ffc233;
+  --color-danger: #ff6482;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f3f5ff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #eaeefc;
+  --color-surface-overlay: #dde3f9;
+  --color-scrim: rgba(11, 16, 48, 0.38);
+  --color-line: #cdd4f0;
+  --color-line-strong: #6c76a8;
+
+  --color-ink: #0b1030;
+  --color-ink-muted: #414a78;
+  --color-ink-faint: #5a6391;
+
+  --color-cyan: #00c8e8;
+  --color-magenta: #f01fc8;
+  --color-cyan-ink: #00657d;
+  --color-magenta-ink: #a8008a;
+  --color-cyan-tint: rgba(0, 101, 125, 0.08);
+  --color-magenta-tint: rgba(168, 0, 138, 0.08);
+  --color-on-accent: #02101a;
+
+  --color-success: #00704f;
+  --color-warning: #7f5400;
+  --color-danger: #c4003a;
+}
+
+:root {
+  /* Fonts are declared with system fallbacks. Bundled brand fonts are not added yet (see README). */
+  --font-display: 'Chakra Petch', 'Rajdhani', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --dur-fast: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

@@ -28,8 +28,42 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Model | GPT-6; exact consumer snapshot not exposed |
 | Category | Game design / documentation |
 | Task | Consolidation of user-approved game concept, design decisions and development starter documentation |
-| Files | Initial `docs/` starter pack; update with commit reference after repository import |
+| Files | Initial `docs/` starter pack; committed to `dev` as `3507e52` (repository import) |
 | Human review | Project owner review required |
+| Outcome | Pending |
+| Disclosure | AI-assisted; human-authored decisions remain authoritative |
+
+## Project foundation record
+
+| Field | Entry |
+|---|---|
+| Record ID | AI-0002 |
+| Date | 2027-01-01 |
+| Provider | Anthropic |
+| Product/interface | Claude Code |
+| Model | claude-haiku-5-5; exact snapshot not exposed |
+| Category | Code (engine, gameplay, narrative logic, save layer, tests, tooling); documentation |
+| Task | Project foundation from the initial development brief: repository inspection, build and test tooling, engine foundation, technical test scene, unit, integration and browser tests, and documentation updates |
+| Files | `src/`, `tests/`, `index.html`, build, lint and test configuration, `AGENTS.md`, `CHANGELOG.md`, `README.md` and the updates to `docs/`. `public/tbj-splash.js` is copied unmodified from the shared splash build, not AI-generated |
+| Commit/PR | Branch `feature/project-foundation`, commits `ced4099`..`773d9ce`, PR into `dev` |
+| Human review | Pending: project owner review required |
+| Outcome | Pending |
+| Disclosure | AI-assisted; human-authored decisions remain authoritative |
+
+## Canon update and touch input record
+
+| Field | Entry |
+|---|---|
+| Record ID | AI-0003 |
+| Date | 2027-01-02 |
+| Provider | Anthropic |
+| Product/interface | Claude Code |
+| Model | claude-haiku-5-5; exact snapshot not exposed |
+| Category | Code (touch input, overlay, tests, styling); documentation (canon update, architecture, roadmap, README) |
+| Task | Merge the owner's updated canon pack (GDD, science bible, architecture, spec, roadmap, decisions, README). Identify the code changes the updated requirements need (desktop and mobile as first-class targets) and make them: touch controls, the mobile test profile and safe-area layout |
+| Files | `src/engine/input/`, `src/ui/touch/`, `src/ui/hud/DevHud.tsx`, `src/ui/theme/app.css`, `src/app/`, `index.html`, `tests/unit/touchInput.test.ts`, `tests/e2e/`, `playwright.config.ts`, `docs/` (canon documents from the owner's pack, plus restored implementation sections), `README.md`, `AGENTS.md`, `CHANGELOG.md` |
+| Commit/PR | Branch `feature/project-foundation`, PR #1 into `dev` |
+| Human review | Pending: project owner review required. The canon documents are the owner's text, not AI-authored |
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
 
