@@ -3,16 +3,8 @@ import { ContentStatusSchema, IdSchema, hasUniqueIds } from './common';
 import { ConditionSchema, EffectSchema } from './narrative';
 
 export const MissionTypeSchema = z.enum(['main', 'side']);
-export const MissionCategorySchema = z.enum([
-  'personal',
-  'photography',
-  'work',
-  'community',
-  'science',
-  'faction',
-]);
+export const MissionCategorySchema = z.enum(['personal', 'photography', 'work', 'community', 'science', 'faction']);
 
-/** Gameplay events that can satisfy an authored objective without coupling it to a UI component. */
 export const MissionObjectiveTriggerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('interact'), targetId: IdSchema }),
   z.object({ type: z.literal('visit'), targetId: IdSchema }),
@@ -29,7 +21,7 @@ export const ObjectiveSchema = z.object({
   id: IdSchema,
   text: z.string().min(1),
   /** Optional objectives are tracked but do not block mission completion. */
-  required: z.boolean().default(true),
+  required: z.boolean().optional(),
   /** Event trigger for gameplay-driven progress. Conditions remain useful for flag-driven objectives. */
   trigger: MissionObjectiveTriggerSchema.optional(),
   completeWhen: ConditionSchema.optional(),
@@ -41,21 +33,21 @@ export const ObjectiveSchema = z.object({
 export const MissionSchema = z.object({
   id: IdSchema,
   status: ContentStatusSchema,
-  type: MissionTypeSchema.default('side'),
+  type: MissionTypeSchema.optional(),
   category: MissionCategorySchema.optional(),
   chapterId: IdSchema.optional(),
   title: z.string().min(1),
-  description: z.string().default(''),
-  locations: z.array(IdSchema).default([]),
-  characters: z.array(IdSchema).default([]),
-  prerequisites: z.array(ConditionSchema).default([]),
+  description: z.string().optional(),
+  locations: z.array(IdSchema).optional(),
+  characters: z.array(IdSchema).optional(),
+  prerequisites: z.array(ConditionSchema),
   objectives: z.array(ObjectiveSchema).min(1),
-  onStart: z.array(EffectSchema).default([]),
-  onComplete: z.array(EffectSchema).default([]),
+  onStart: z.array(EffectSchema).optional(),
+  onComplete: z.array(EffectSchema),
 })
   .refine((mission) => hasUniqueIds(mission.objectives), 'objective ids must be unique')
   .refine(
-    (mission) => mission.objectives.some((objective) => objective.required),
+    (mission) => mission.objectives.some((objective) => objective.required !== false),
     'a mission needs at least one required objective',
   );
 
