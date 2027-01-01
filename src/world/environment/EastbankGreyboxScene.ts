@@ -24,6 +24,7 @@ export interface EastbankSceneOptions {
   onPrompt: (prompt: string | null) => void;
   onDialogue: (message: string | null) => void;
   onPhoto: (subjectId: string, observation: string) => Promise<boolean>;
+  spawn: readonly [number, number, number];
 }
 
 /** Playable primitive-only Eastbank blockout. No authored meshes or textures are required. */
@@ -75,7 +76,8 @@ export class EastbankGreyboxScene implements SceneModule {
       return;
     }
 
-    this.player = new PlayerController(context.physics.world, SPAWN);
+    const spawn = new THREE.Vector3(...this.options.spawn);
+    this.player = new PlayerController(context.physics.world, spawn);
     const body = new THREE.Mesh(
       new THREE.CapsuleGeometry(PLAYER_RADIUS, PLAYER_HALF_HEIGHT * 2, 6, 10),
       new THREE.MeshStandardMaterial({ color: 0x00a9bd, roughness: 0.8 }),
@@ -89,7 +91,7 @@ export class EastbankGreyboxScene implements SceneModule {
     resident.position.set(1.5, 0, -8);
     context.scene.add(resident);
     this.objects.push(resident);
-    this.focus.copy(SPAWN);
+    this.focus.copy(spawn);
   }
 
   fixedUpdate(dt: number, input: InputState): void {
