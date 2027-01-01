@@ -16,6 +16,10 @@ import { createMissionProgress } from '@/narrative/missions/missionLogic';
 import { useNarrativeStore } from '@/narrative/state/narrativeStore';
 import { IndexedDbPhotoMediaRepository } from '@/gameplay/photography/PhotoMediaRepository';
 import { capturePhoto } from '@/gameplay/photography/capturePhoto';
+import { openSaveStore, type SaveStore } from '@/systems/save/indexedDbSaveStore';
+import { createNewGameSave } from '@/systems/save/newGame';
+import { withNarrativeSnapshot, narrativeSnapshotFromSave } from '@/systems/save/narrativeSaveAdapter';
+import type { GameSave } from '@/systems/save/saveSchema';
 import { EastbankGreyboxScene } from '@/world/environment/EastbankGreyboxScene';
 import type { RuntimeStats } from './runtimeStats';
 
@@ -52,6 +56,8 @@ export class Game {
   private readonly onMissionJournal: (entries: MissionJournalEntry[]) => void;
   private readonly onNotice: (message: string) => void;
   private readonly disconnectMissionEvents: () => void;
+  private readonly saveStore: SaveStore | null;
+  private currentSave: GameSave | null;
   private disposed = false;
   private frames = 0;
   private fixedSteps = 0;
@@ -65,6 +71,7 @@ export class Game {
     scene: THREE.Scene; camera: THREE.PerspectiveCamera; resizeObserver: ResizeObserver;
     onStats: (stats: RuntimeStats) => void; onMissionJournal: (entries: MissionJournalEntry[]) => void;
     onNotice: (message: string) => void; disconnectMissionEvents: () => void;
+    saveStore: SaveStore | null; currentSave: GameSave | null;
   }) {
     Object.assign(this, parts);
     this.rendererHandle = parts.rendererHandle; this.physics = parts.physics;
@@ -73,6 +80,7 @@ export class Game {
     this.camera = parts.camera; this.resizeObserver = parts.resizeObserver;
     this.onStats = parts.onStats; this.onMissionJournal = parts.onMissionJournal;
     this.onNotice = parts.onNotice; this.disconnectMissionEvents = parts.disconnectMissionEvents;
+    this.saveStore = parts.saveStore; this.currentSave = parts.currentSave;
     this.statsWindowStart = performance.now();
   }
 
@@ -81,6 +89,8 @@ export class Game {
     let rendererHandle: RendererHandle | null = null;
     let sceneManager: SceneManager | null = null;
     let disconnectMissionEvents: (() => void) | null = null;
+    let saveStore: SaveStore | null = null;
+    let currentSave: GameSave | null = null;
     try {
       throwIfAborted(options.signal);
       const handle = createRenderer(options.canvas);
@@ -92,11 +102,33 @@ export class Game {
       const context: SceneContext = { scene, camera, physics, assets, events };
       sceneManager = new SceneManager(context);
 
-      useNarrativeStore.getState().replace({
-        flags: {}, missions: createMissionProgress(MISSIONS), discoveredEvidenceIds: [],
-      });
+      try {
+        saveStore = await openSaveStore();
+        currentSave = await saveStore.load('slot-1');
+        if (currentSave) useNarrativeStore.getState().replace(narrativeSnapshotFromSave(currentSave));
+      } catch (error) {
+        options.onNotice('Local save unavailable: ' + (error instanceof Error ? error.message : String(error)));
+        saveStore?.close();
+        saveStore = null;
+      }
+      if (!currentSave) {
+        currentSave = createNewGameSave({ saveId: crypto.randomUUID(), slotId: 'slot-1', presentation: 'male', gameVersion: '0.1.0', now: new Date() });
+        useNarrativeStore.getState().replace({ flags: {}, missions: createMissionProgress(MISSIONS), discoveredEvidenceIds: [] });
+      }
       useNarrativeStore.getState().advanceMissions(MISSIONS);
-      const notifyNarrative = () => options.onMissionJournal(buildMissionJournal(MISSIONS, useNarrativeStore.getState().missions));
+      let saveQueue = Promise.resolve();
+      const persist = () => {
+        if (!saveStore || !currentSave) return;
+        currentSave = withNarrativeSnapshot({ ...currentSave, revision: currentSave.revision + 1, updatedAt: new Date().toISOString() }, useNarrativeStore.getState());
+        const nextSave = currentSave;
+        saveQueue = saveQueue.then(() => saveStore!.write(nextSave)).catch((error: unknown) => {
+          options.onNotice('Save failed: ' + (error instanceof Error ? error.message : String(error)));
+        });
+      };
+      const notifyNarrative = () => {
+        options.onMissionJournal(buildMissionJournal(MISSIONS, useNarrativeStore.getState().missions));
+        persist();
+      };
       notifyNarrative();
       disconnectMissionEvents = connectMissionEvents(events, MISSIONS, (event, missions) => {
         useNarrativeStore.getState().handleMissionEvent(event, missions);
@@ -120,6 +152,7 @@ export class Game {
           }).then((record) => {
             const evidence = EVIDENCE.find((entry) => entry.subjectId === subjectId);
             if (evidence) useNarrativeStore.getState().discoverEvidence(evidence.id);
+            if (currentSave) currentSave = { ...currentSave, photographIds: [...new Set([...currentSave.photographIds, record.id])] };
             notifyNarrative();
             options.onNotice('Photograph saved: ' + subjectId.replaceAll('-', ' '));
           }).catch((error: unknown) => {
@@ -135,12 +168,13 @@ export class Game {
       const game = new Game({
         rendererHandle: handle, physics, sceneManager, input, loop, assets, events, scene, camera,
         resizeObserver, onStats: options.onStats, onMissionJournal: options.onMissionJournal,
-        onNotice: options.onNotice, disconnectMissionEvents,
+        onNotice: options.onNotice, disconnectMissionEvents, saveStore, currentSave,
       });
       loopHolder.game = game;
       return game;
     } catch (error) {
       disconnectMissionEvents?.();
+      saveStore?.close();
       sceneManager?.dispose(); rendererHandle?.dispose(); physics.dispose();
       throw error;
     }
@@ -156,6 +190,7 @@ export class Game {
     this.disposed = true;
     this.loop.stop(); this.input.disable(); this.resizeObserver.disconnect();
     this.disconnectMissionEvents(); this.sceneManager.dispose(); this.assets.clear();
+    this.saveStore?.close();
     this.physics.dispose(); this.rendererHandle.dispose(); this.events.clear();
   }
 
