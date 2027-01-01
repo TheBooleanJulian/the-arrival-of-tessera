@@ -116,7 +116,14 @@ export class Game {
       let saveQueue = Promise.resolve();
       const persist = () => {
         if (!saveStore || !currentSave) return;
-        currentSave = withNarrativeSnapshot({ ...currentSave, revision: currentSave.revision + 1, updatedAt: new Date().toISOString() }, useNarrativeStore.getState());
+        const playerPosition = sceneManager?.debugInfo()?.playerPosition;
+        const updated = {
+          ...currentSave,
+          revision: currentSave.revision + 1,
+          updatedAt: new Date().toISOString(),
+          ...(playerPosition ? { player: { ...currentSave.player, districtId: 'eastbank' as const, locationId: 'eastbank-greybox', position: [playerPosition.x, playerPosition.y, playerPosition.z] as [number, number, number] } } : {}),
+        };
+        currentSave = withNarrativeSnapshot(updated, useNarrativeStore.getState());
         const nextSave = currentSave;
         saveQueue = saveQueue.then(() => saveStore!.write(nextSave)).catch((error: unknown) => {
           options.onNotice('Save failed: ' + (error instanceof Error ? error.message : String(error)));
@@ -142,6 +149,7 @@ export class Game {
       await sceneManager.activate(new EastbankGreyboxScene({
         onPrompt: options.onPrompt,
         onDialogue: options.onDialogue,
+        spawn: currentSave.player.position,
         onPhoto: async (subjectId, observation) => {
           try {
             const record = await capturePhoto({
