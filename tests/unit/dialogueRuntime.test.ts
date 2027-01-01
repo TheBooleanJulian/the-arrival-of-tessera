@@ -63,13 +63,19 @@ describe('dialogue runtime', () => {
   });
 
   it('rejects hidden options and applies choice then destination-node effects', () => {
-    expect(() =>
-      chooseDialogueOption(graph, 'greeting', 'ask-memory', {}, []),
-    ).toThrow(/unavailable/);
+    expect(() => chooseDialogueOption(graph, 'greeting', 'ask-memory', {}, [])).toThrow(
+      /unavailable/,
+    );
 
-    const result = chooseDialogueOption(graph, 'greeting', 'agree', {
-      'eastbank.resident.met': true,
-    }, []);
+    const result = chooseDialogueOption(
+      graph,
+      'greeting',
+      'agree',
+      {
+        'eastbank.resident.met': true,
+      },
+      [],
+    );
     expect(result.nextNodeId).toBe('request');
     expect(result.flags['eastbank.resident.requests']).toBe(1);
     expect(result.ended).toBe(false);

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createNewGameSave } from '@/systems/save/newGame';
-import { narrativeSnapshotFromSave, withNarrativeSnapshot } from '@/systems/save/narrativeSaveAdapter';
+import {
+  narrativeSnapshotFromSave,
+  withNarrativeSnapshot,
+} from '@/systems/save/narrativeSaveAdapter';
 
 const save = createNewGameSave({
   saveId: 'mission-save',

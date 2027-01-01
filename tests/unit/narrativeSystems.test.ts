@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applyRelationshipDelta, relationshipBand } from '@/narrative/relationships/relationshipLogic';
+import {
+  applyRelationshipDelta,
+  relationshipBand,
+} from '@/narrative/relationships/relationshipLogic';
 import { applyDistrictDelta } from '@/world/districts/districtState';
 import { INITIAL_DISTRICT_STATES } from '@/world/state/worldStateStore';
 import { EVIDENCE } from '@/data/content/evidence';

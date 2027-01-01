@@ -13,23 +13,36 @@ export const WorldChunkSchema = z.object({
   neighbours: z.array(IdSchema).default([]),
 });
 
-export const DistrictWorldSchema = z.object({
-  id: DistrictIdSchema,
-  displayName: z.string().min(1),
-  description: z.string().min(1),
-  visualKit: z.enum(['residential', 'commercial', 'industrial', 'research', 'waterfront']),
-  chunks: z.array(WorldChunkSchema).min(1),
-}).superRefine((district, ctx) => {
-  const ids = district.chunks.map((chunk) => chunk.id);
-  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'chunk ids must be unique within a district' });
-  const known = new Set(ids);
-  district.chunks.forEach((chunk, index) => {
-    if (chunk.districtId !== district.id) ctx.addIssue({ code: 'custom', path: ['chunks', index, 'districtId'], message: 'chunk district must match its parent' });
-    chunk.neighbours.forEach((id) => {
-      if (!known.has(id)) ctx.addIssue({ code: 'custom', path: ['chunks', index, 'neighbours'], message: 'unknown neighbour chunk: ' + id });
+export const DistrictWorldSchema = z
+  .object({
+    id: DistrictIdSchema,
+    displayName: z.string().min(1),
+    description: z.string().min(1),
+    visualKit: z.enum(['residential', 'commercial', 'industrial', 'research', 'waterfront']),
+    chunks: z.array(WorldChunkSchema).min(1),
+  })
+  .superRefine((district, ctx) => {
+    const ids = district.chunks.map((chunk) => chunk.id);
+    if (new Set(ids).size !== ids.length)
+      ctx.addIssue({ code: 'custom', message: 'chunk ids must be unique within a district' });
+    const known = new Set(ids);
+    district.chunks.forEach((chunk, index) => {
+      if (chunk.districtId !== district.id)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['chunks', index, 'districtId'],
+          message: 'chunk district must match its parent',
+        });
+      chunk.neighbours.forEach((id) => {
+        if (!known.has(id))
+          ctx.addIssue({
+            code: 'custom',
+            path: ['chunks', index, 'neighbours'],
+            message: 'unknown neighbour chunk: ' + id,
+          });
+      });
     });
   });
-});
 
 export type WorldChunk = z.infer<typeof WorldChunkSchema>;
 export type DistrictWorld = z.infer<typeof DistrictWorldSchema>;

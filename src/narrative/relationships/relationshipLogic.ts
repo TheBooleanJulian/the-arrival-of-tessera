@@ -1,4 +1,8 @@
-import type { RelationshipDimension, RelationshipMap, RelationshipState } from '@/data/schemas/relationship';
+import type {
+  RelationshipDimension,
+  RelationshipMap,
+  RelationshipState,
+} from '@/data/schemas/relationship';
 import { RelationshipStateSchema } from '@/data/schemas/relationship';
 import { clamp } from '@/shared/math';
 

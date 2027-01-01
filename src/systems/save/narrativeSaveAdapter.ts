@@ -7,14 +7,20 @@ export function withNarrativeSnapshot(save: GameSave, narrative: NarrativeSnapsh
   return {
     ...save,
     narrativeFlags: { ...narrative.flags },
-    missionProgress: Object.fromEntries(entries.map(([id, progress]) => [
-      id,
-      { status: progress.status, completedObjectiveIds: [...progress.completedObjectiveIds] },
-    ])),
+    missionProgress: Object.fromEntries(
+      entries.map(([id, progress]) => [
+        id,
+        { status: progress.status, completedObjectiveIds: [...progress.completedObjectiveIds] },
+      ]),
+    ),
     progression: {
       ...save.progression,
-      completedMissionIds: entries.filter(([, progress]) => progress.status === 'completed').map(([id]) => id),
-      activeMissionIds: entries.filter(([, progress]) => progress.status === 'active').map(([id]) => id),
+      completedMissionIds: entries
+        .filter(([, progress]) => progress.status === 'completed')
+        .map(([id]) => id),
+      activeMissionIds: entries
+        .filter(([, progress]) => progress.status === 'active')
+        .map(([id]) => id),
     },
     discoveredEvidenceIds: [...narrative.discoveredEvidenceIds],
   };
@@ -24,10 +30,12 @@ export function withNarrativeSnapshot(save: GameSave, narrative: NarrativeSnapsh
 export function narrativeSnapshotFromSave(save: GameSave): NarrativeSnapshot {
   return {
     flags: { ...save.narrativeFlags },
-    missions: Object.fromEntries(Object.entries(save.missionProgress).map(([id, progress]) => [
-      id,
-      { status: progress.status, completedObjectiveIds: [...progress.completedObjectiveIds] },
-    ])),
+    missions: Object.fromEntries(
+      Object.entries(save.missionProgress).map(([id, progress]) => [
+        id,
+        { status: progress.status, completedObjectiveIds: [...progress.completedObjectiveIds] },
+      ]),
+    ),
     discoveredEvidenceIds: [...save.discoveredEvidenceIds],
   };
 }

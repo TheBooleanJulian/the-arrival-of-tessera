@@ -35,7 +35,10 @@ export function getDialogueNodeView(
 }
 
 /** Returns the start node after applying its entry effects. */
-export function startDialogue(graph: DialogueGraph, flags: FlagState): {
+export function startDialogue(
+  graph: DialogueGraph,
+  flags: FlagState,
+): {
   nodeId: string;
   flags: FlagMap;
 } {

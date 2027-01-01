@@ -21,10 +21,12 @@ export type MissionEvent =
   | { type: 'return'; targetId: string };
 
 export function createMissionProgress(missions: readonly Mission[]): MissionProgressMap {
-  return Object.fromEntries(missions.map((mission) => [
-    mission.id,
-    { status: 'locked', completedObjectiveIds: [] } satisfies MissionProgress,
-  ]));
+  return Object.fromEntries(
+    missions.map((mission) => [
+      mission.id,
+      { status: 'locked', completedObjectiveIds: [] } satisfies MissionProgress,
+    ]),
+  );
 }
 
 export interface MissionRefreshResult {
@@ -81,10 +83,13 @@ export function refreshMissions(
     };
     if (current.status === 'completed') continue;
 
-    let status = current.status;
+    let status: MissionStatus = current.status;
     const done = new Set(current.completedObjectiveIds);
 
-    if (status === 'locked' && (mission.prerequisites ?? []).every((condition) => evaluateCondition(condition, flags))) {
+    if (
+      status === 'locked' &&
+      (mission.prerequisites ?? []).every((condition) => evaluateCondition(condition, flags))
+    ) {
       status = 'active';
       activated.push(mission.id);
       effects.push(...(mission.onStart ?? []));
@@ -92,11 +97,19 @@ export function refreshMissions(
 
     if (status === 'active') {
       for (const objective of mission.objectives) {
-        if (!done.has(objective.id) && objective.completeWhen && evaluateCondition(objective.completeWhen, flags)) {
+        if (
+          !done.has(objective.id) &&
+          objective.completeWhen &&
+          evaluateCondition(objective.completeWhen, flags)
+        ) {
           done.add(objective.id);
         }
       }
-      if (mission.objectives.filter((objective) => objective.required !== false).every((objective) => done.has(objective.id))) {
+      if (
+        mission.objectives
+          .filter((objective) => objective.required !== false)
+          .every((objective) => done.has(objective.id))
+      ) {
         status = 'completed';
         completed.push(mission.id);
         effects.push(...mission.onComplete);

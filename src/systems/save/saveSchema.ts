@@ -40,6 +40,7 @@ export const GameSaveSchema = z.object({
     completedMissionIds: z.array(IdSchema),
     activeMissionIds: z.array(IdSchema),
   }),
+  missionProgress: MissionProgressMapSchema,
   narrativeFlags: z.record(FlagKeySchema, FlagValueSchema),
   relationships: z.record(IdSchema, z.record(IdSchema, z.union([z.number(), z.string()]))),
   districtStates: z.record(DistrictIdSchema, DistrictStateSchema),

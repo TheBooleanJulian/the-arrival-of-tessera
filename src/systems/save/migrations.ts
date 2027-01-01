@@ -46,7 +46,8 @@ export function migrateSaveToCurrent(
   while (version < target) {
     const step = migrations.find((candidate) => candidate.from === version);
     if (!step) throw new SaveFormatError(`No migration from save schema v${version}`);
-    if (step.to <= version) throw new SaveFormatError(`Migration from v${version} does not move forward`);
+    if (step.to <= version)
+      throw new SaveFormatError(`Migration from v${version} does not move forward`);
     current = step.migrate(current);
     version = step.to;
   }

@@ -11,7 +11,8 @@ const rawEvidence: unknown = [
     source: 'Joey’s phone camera',
     subjectId: 'eastbank-old-shopfront',
     locationId: 'eastbank',
-    observation: 'A long-established shopfront sits beneath a residential block. Its signage and frontage show years of incremental repair.',
+    observation:
+      'A long-established shopfront sits beneath a residential block. Its signage and frontage show years of incremental repair.',
   },
   {
     id: 'eastbank-block-courtyard',
@@ -21,7 +22,8 @@ const rawEvidence: unknown = [
     source: 'Joey’s phone camera',
     subjectId: 'eastbank-block-courtyard',
     locationId: 'eastbank',
-    observation: 'The courtyard is used as a shared informal gathering space by residents of the block.',
+    observation:
+      'The courtyard is used as a shared informal gathering space by residents of the block.',
   },
   {
     id: 'eastbank-resident-memory',
@@ -31,7 +33,8 @@ const rawEvidence: unknown = [
     source: 'Conversation with an Eastbank resident',
     subjectId: 'eastbank-second-resident-memory',
     locationId: 'eastbank',
-    observation: 'A resident describes how the courtyard has been used by neighbours over many years.',
+    observation:
+      'A resident describes how the courtyard has been used by neighbours over many years.',
   },
 ];
 

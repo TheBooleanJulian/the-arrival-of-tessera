@@ -13,7 +13,8 @@ const rawMissions: unknown = [
     category: 'photography',
     chapterId: 'prologue',
     title: 'Proof of Change',
-    description: 'A neighbour asks Joey to document the places and details that may disappear as Eastbank changes.',
+    description:
+      'A neighbour asks Joey to document the places and details that may disappear as Eastbank changes.',
     locations: ['eastbank'],
     characters: ['joey-tan'],
     prerequisites: [],

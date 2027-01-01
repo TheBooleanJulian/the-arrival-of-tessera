@@ -44,7 +44,8 @@ export function buildMissionJournal(
         required: objective.required !== false,
         completed: completed.has(objective.id),
       })),
-      completedRequiredObjectives: required.filter((objective) => completed.has(objective.id)).length,
+      completedRequiredObjectives: required.filter((objective) => completed.has(objective.id))
+        .length,
       totalRequiredObjectives: required.length,
     };
   });

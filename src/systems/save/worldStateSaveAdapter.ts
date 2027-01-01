@@ -6,15 +6,17 @@ import { completeDistrictState } from '@/world/state/worldStateStore';
 export function withWorldState(save: GameSave, world: WorldStateSnapshot): GameSave {
   return {
     ...save,
-    relationships: Object.fromEntries(Object.entries(world.relationships).map(([id, state]) => [
-      id,
-      {
-        trust: state.trust,
-        respect: state.respect,
-        cooperation: state.cooperation,
-        closeness: state.closeness,
-      },
-    ])),
+    relationships: Object.fromEntries(
+      Object.entries(world.relationships).map(([id, state]) => [
+        id,
+        {
+          trust: state.trust,
+          respect: state.respect,
+          cooperation: state.cooperation,
+          closeness: state.closeness,
+        },
+      ]),
+    ),
     districtStates: world.districtStates,
   };
 }

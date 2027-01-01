@@ -21,7 +21,10 @@ interface NarrativeStore extends NarrativeSnapshot {
   applyEffects: (effects: readonly Effect[]) => void;
   discoverEvidence: (id: string) => void;
   advanceMissions: (missions: readonly Mission[]) => { activated: string[]; completed: string[] };
-  handleMissionEvent: (event: MissionEvent, missions: readonly Mission[]) => { activated: string[]; completed: string[] };
+  handleMissionEvent: (
+    event: MissionEvent,
+    missions: readonly Mission[],
+  ) => { activated: string[]; completed: string[] };
   replace: (snapshot: NarrativeSnapshot) => void;
   reset: () => void;
 }
@@ -41,9 +44,11 @@ export const useNarrativeStore = create<NarrativeStore>()((set, get) => ({
     set((state) => ({ flags: applyEffects(state.flags, effects) }));
   },
   discoverEvidence: (id) => {
-    set((state) => state.discoveredEvidenceIds.includes(id)
-      ? state
-      : { discoveredEvidenceIds: [...state.discoveredEvidenceIds, id] });
+    set((state) =>
+      state.discoveredEvidenceIds.includes(id)
+        ? state
+        : { discoveredEvidenceIds: [...state.discoveredEvidenceIds, id] },
+    );
   },
   advanceMissions: (missions) => {
     const { flags, missions: progress, activated, completed } = advanceNarrative(missions, get());

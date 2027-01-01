@@ -88,7 +88,11 @@ describe('save migration', () => {
 
   it('migrates v1 saves by adding an empty mission progress map', () => {
     const current = sampleSave();
-    const { missionProgress: _missionProgress, schemaVersion: _schemaVersion, ...legacyFields } = current;
+    const {
+      missionProgress: _missionProgress,
+      schemaVersion: _schemaVersion,
+      ...legacyFields
+    } = current;
     void _missionProgress;
     void _schemaVersion;
     const legacy = { ...legacyFields, schemaVersion: 1 };
