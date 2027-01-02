@@ -109,6 +109,19 @@ These are engineering choices for the mobile requirement (D22). They do not reso
 
 Acceptance criteria for this change: on a touch profile, the app boots with no console errors beyond the autoplay notice; the stick moves the player forward; the Run hold is pressed only while held; one finger turns the camera; two fingers zoom the camera in. On the desktop profile, no touch controls appear.
 
+### 0.3.0 decisions
+
+- **D28 Shared TBJ shell 1.1.0, unmodified.** The splash, main menu, settings, news, pause, first-play intro, credits and the landscape prompt come from `thebooleanjulian-games/shell`. `public/shell/` and `src/shell/` are copies made with its `copy.mjs` and are never edited. Game integration is in `src/app/shellMenu.ts`. This replaces the in-game menu plan and narrows D10 to the splash. Implementation decision.
+- **D29 Pause belongs to the shell.** Escape opens the shell's pause menu, and the game does not bind Escape. The touch Pause button calls `shell.pause()`. `pause` is not a gameplay action. Implementation decision.
+- **D30 Game saves stay in the game's own store.** Saves are in this browser's IndexedDB, not the shell's saves. There are three manual slots and an autosave. New Game takes the first empty manual slot. Autosave runs when a mission completes (none are scripted yet) and when the player quits to the menu. Continue resumes the most recently written save. Implementation decision.
+- **D31 Save format version 2.** Adds full mission progress (`missions`) and photograph records (`photos`), and removes `photographIds`. The version 1 to 2 migration is non-destructive. A version 1 save that lists photographs is refused rather than losing them, because it has no records to migrate. Implementation decision.
+- **D32 Title font: Michroma, PROPOSED.** Michroma (SIL Open Font License 1.1) is used for the title wordmark only, with a restrained Tessera anomaly effect that is off under reduced motion. It is a typeface outside the brand set (Chakra Petch, IBM Plex Sans, JetBrains Mono), so it needs owner approval under AGENTS.md before it ships. Until then the title falls back to the display face.
+- **D33 Version numbers.** Semantic versioning. `package.json` is the source, and the version on the splash and menu comes from it. The first heading in `CHANGELOG.md` must match it, and a test checks this. This release is `0.3.0`, unreleased. Implementation decision.
+- **D34 Presentation and landscape.** New Game asks for male or female presentation before play. Both are the same person with the same story. Phones play in landscape: the shell asks for it, and play requests fullscreen with a landscape lock, as in Straits Run. There is no portrait phone layout. Owner direction.
+- **D35 Exhibition and placeholder content.** The Tessera Exhibition is at the Meridian National Museum, and each variant applies from a chapter onward. Only prologue copy exists, and it is placeholder. The test scene's guide conversation and instrument reading are placeholder and not canon. Venue name from owner direction; content per act is TBD.
+- **D36 Photography rules are placeholders.** Range 10 m and a 30° half-angle from the player's focus, with no occlusion. Final lens, range and framing rules are open. Photographs are records, not image files (SAVE_SYSTEM.md).
+- **D37 Menu backdrop is a placeholder.** A gradient and grid from brand tokens, until a scene from the first arc can be rendered behind the menu.
+
 ## Conflicts and owner items
 
 - **C1 Framework and bundler: RESOLVED.** React and Vite are explicitly approved (D17).

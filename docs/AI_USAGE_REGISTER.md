@@ -67,6 +67,23 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
 
+## Shell, save slots, dialogue and phone record
+
+| Field | Entry |
+|---|---|
+| Record ID | AI-0004 |
+| Date | 2027-01-02 |
+| Provider | Anthropic |
+| Product/interface | Claude Code |
+| Model | claude-haiku-5-5; exact snapshot not exposed |
+| Category | Code (shell integration, session and save slots, save format v2, dialogue, phone and photography, touch buttons, UI, tests, tooling); documentation |
+| Task | Adopt the shared TBJ shell and the landscape and fullscreen policy. Add the title wordmark, the presentation question, save slots and autosave, save format v2 with migration, placeholder dialogue, evidence, photography and exhibition variant, the tests for these, and the documentation updates |
+| Files | `src/app/`, `src/ui/`, `src/gameplay/`, `src/narrative/`, `src/data/`, `src/systems/save/`, `src/world/environment/DevTestScene.ts`, `src/engine/input/`, `tests/`, `playwright.config.ts`, `eslint.config.js`, `.prettierignore`, `index.html`, `vite.config.ts`, `public/news.json`, `docs/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`. `public/shell/` and `src/shell/` are copied unmodified from the shared shell, not AI-generated. `public/assets/fonts/Michroma-Regular.ttf` is a third-party font under the SIL Open Font License, not AI-generated |
+| Commit/PR | Branch `feature/project-foundation`, PR #1 into `dev` |
+| Human review | Pending: project owner review required. The Michroma title font needs owner approval (D32) |
+| Outcome | Pending |
+| Disclosure | AI-assisted; human-authored decisions remain authoritative |
+
 ## Ongoing policy
 - Record material AI-generated assets individually or by clearly defined batch.
 - Keep model prompts and outputs where practical, subject to privacy and provider terms.
