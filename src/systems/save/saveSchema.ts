@@ -3,6 +3,7 @@ import { FlagKeySchema, FlagValueSchema, IdSchema } from '@/data/schemas/common'
 import { PresentationSchema } from '@/data/schemas/character';
 import { DistrictIdSchema, DistrictStateSchema } from '@/data/schemas/district';
 import { MissionProgressMapSchema } from '@/data/schemas/mission';
+import { PhotoCaptureListSchema } from '@/data/schemas/photography';
 
 /** Bump when the persisted shape changes, and add a migration in migrations.ts. */
 export const CURRENT_SAVE_SCHEMA_VERSION = 3;
@@ -46,6 +47,7 @@ export const GameSaveSchema = z.object({
   districtStates: z.record(DistrictIdSchema, DistrictStateSchema),
   discoveredEvidenceIds: z.array(IdSchema),
   photographIds: z.array(IdSchema),
+  photoCaptures: PhotoCaptureListSchema,
   researchProgress: z.object({
     reviewedRecordIds: z.array(IdSchema),
     acceptedHypothesisIds: z.array(IdSchema),
