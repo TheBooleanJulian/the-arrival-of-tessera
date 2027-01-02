@@ -108,6 +108,7 @@ describe('save migration', () => {
     const {
       missionProgress: _missionProgress,
       researchProgress: _researchProgress,
+      photoCaptures: _photoCaptures,
       schemaVersion: _schemaVersion,
       ...rest
     } = current;
