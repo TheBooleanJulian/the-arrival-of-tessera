@@ -115,7 +115,7 @@ Directories may remain placeholders until a milestone requires them. Do not inte
 
 ## 6. Input architecture
 
-Use action-based input. Gameplay code consumes actions such as `move`, `look`, `interact`, `run`, `openPhone`, `capturePhoto` and `pause`, not physical key codes.
+Use action-based input. Gameplay code consumes actions such as `move`, `look`, `interact`, `run`, `openPhone`, `capturePhoto` and `openJournal`, not physical key codes. Pause is not a gameplay action: the shell owns it (D29).
 
 Provide adapters for:
 - Keyboard and mouse.
@@ -197,7 +197,7 @@ Eastbank content; camera collision; gamepad; audio; a settings UI; cloud saves.
 - Gameplay reads semantic actions only. The action IDs in `src/data/schemas/input.ts` are directional
   (`moveForward`, `moveBackward`, `moveLeft`, `moveRight`, `sprint`, `lookLeft`, and so on). The example
   list in section 6 (`move`, `look`, `run`) is a naming guide. `interact`, `openPhone`, `capturePhoto`
-  and `pause` are not defined yet. Add them when their features are built.
+  and `openJournal` are defined as of 0.3.0-alpha.1. `pause` is not a gameplay action: the shell owns it (D29).
 - `InputManager` combines keyboard codes, canvas pointers, the wheel, and the touch overlay into an
   `InputState` (held actions, look delta and zoom). Gameplay reads it once per fixed step.
 - Touch: a virtual stick and a Run hold come from the React overlay through `Game.setTouchStick` and

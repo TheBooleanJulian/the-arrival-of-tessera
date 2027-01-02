@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="The Arrival of Tessera: development build" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/shell/tbj-shell.css" />
     <title>The Arrival of Tessera</title>
   </head>
   <body>
-    <!-- Shared TBJ splash: must be the first thing on screen and load before the game (not as a module). -->
-    <script src="/tbj-splash.js"></script>
-    <script>
-      // If the splash fails to load, the game still starts (TBJ splash rule 6).
-      window.splashDone =
-        typeof TBJSplash === 'undefined'
-          ? Promise.resolve()
-          : TBJSplash.play({ muted: false, version: 'dev' });
-    </script>
+    <!--
+      Shared TBJ splash and shell (copied unmodified from thebooleanjulian-games/shell). They load
+      before the game module. The shell runs the splash, then the main menu. The game starts when
+      the player chooses to play. See src/app/shellMenu.ts.
+    -->
+    <script src="/shell/tbj-splash.js"></script>
+    <script
+      src="/shell/tbj-shell.js"
+      data-game="the-arrival-of-tessera"
+      data-version="%APP_VERSION%"
+      data-skip="test"
+    ></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

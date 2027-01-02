@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
-  EXPECTED_AUTOPLAY_WARNING,
   readPosition,
   startGameOnTouch,
   touchEnd,
   touchMove,
   touchStart,
+  watchForProblems,
   type TouchSession,
 } from './helpers';
 
@@ -31,22 +31,20 @@ async function openViewPoint(page: Page) {
 }
 
 test.describe('touch device', () => {
-  test('boots with touch controls and logs no errors', async ({ page }) => {
-    const problems: string[] = [];
-    page.on('console', (message) => {
-      if (message.type() !== 'error' && message.type() !== 'warning') return;
-      if (EXPECTED_AUTOPLAY_WARNING.test(message.text())) return;
-      problems.push(`${message.type()}: ${message.text()}`);
-    });
-    page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  test('boots with touch controls in landscape and logs no errors', async ({ page }) => {
+    const problems = watchForProblems(page);
 
     await startGameOnTouch(page);
 
     await expect(page.getByTestId('touch-stick')).toBeVisible();
     await expect(page.getByTestId('touch-run')).toBeVisible();
     await expect(page.getByTestId('touch-run')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('touch-interact')).toBeVisible();
+    await expect(page.getByTestId('touch-pause')).toBeVisible();
     await expect(page.getByText('Left stick move')).toBeVisible();
-    await expect(page.getByText('Built by TheBooleanJulian')).toBeVisible();
+    await expect(
+      page.getByRole('contentinfo').getByText('Built by TheBooleanJulian'),
+    ).toBeVisible();
     await expect(page.getByTestId('hud-grounded')).toHaveText('yes');
 
     await page.screenshot({ path: 'docs/screenshots/mobile-scene.png' });
@@ -70,6 +68,39 @@ test.describe('touch device', () => {
     expect(before.z - after.z).toBeGreaterThan(1);
     expect(Math.abs(after.x - before.x)).toBeLessThan(0.2);
     await expect(page.getByTestId('hud-grounded')).toHaveText('yes');
+  });
+
+  test('Use talks to the guide, and Pause opens the shell pause menu', async ({ page }) => {
+    await startGameOnTouch(page);
+
+    await page.getByTestId('touch-interact').tap();
+    await expect(page.getByTestId('dialogue-box')).toContainText('Placeholder conversation');
+    await page.getByTestId('dialogue-option-leave').tap();
+    await expect(page.getByTestId('dialogue-box')).toHaveCount(0);
+
+    await page.getByTestId('touch-pause').tap();
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume' }).tap();
+    await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0);
+  });
+
+  test('Pause can be tapped while a conversation is open', async ({ page }) => {
+    await startGameOnTouch(page);
+    await page.getByTestId('touch-interact').tap();
+    await expect(page.getByTestId('dialogue-option-leave')).toBeVisible();
+
+    // Clear of the whole box, so it does not depend on which one is drawn on top.
+    const dialogue = await page.getByTestId('dialogue-box').boundingBox();
+    const pause = await page.getByTestId('touch-pause').boundingBox();
+    if (!dialogue || !pause) throw new Error('Dialogue or Pause has no layout box');
+    expect(pause.x).toBeGreaterThanOrEqual(0);
+    expect(pause.x + pause.width).toBeLessThanOrEqual(dialogue.x);
+    expect(dialogue.x + dialogue.width).toBeLessThanOrEqual(915);
+
+    await page.getByTestId('touch-pause').tap();
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume' }).tap();
+    await expect(page.getByTestId('dialogue-box')).toBeVisible();
   });
 
   test('the Run button is pressed only while the finger is on it', async ({ page }) => {

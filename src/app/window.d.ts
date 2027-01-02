@@ -1,8 +1,6 @@
 export {};
 
 declare global {
-  interface Window {
-    /** Set by the TBJ splash script in index.html. Resolves when the splash is gone. Never rejects. */
-    splashDone?: Promise<void>;
-  }
+  /** Injected by Vite from package.json `version`. The same number CHANGELOG.md is checked against. */
+  const __APP_VERSION__: string;
 }

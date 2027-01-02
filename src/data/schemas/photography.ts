@@ -13,15 +13,19 @@ export const PhotoCaptureSchema = z.object({
   imageAssetKey: IdSchema,
   observation: z.string().min(1),
   evidenceId: IdSchema.optional(),
-  camera: z.object({
-    focalLengthMm: z.number().positive().optional(),
-    aperture: z.number().positive().optional(),
-    shutterSeconds: z.number().positive().optional(),
-    iso: z.number().int().positive().optional(),
-  }).optional(),
+  camera: z
+    .object({
+      focalLengthMm: z.number().positive().optional(),
+      aperture: z.number().positive().optional(),
+      shutterSeconds: z.number().positive().optional(),
+      iso: z.number().int().positive().optional(),
+    })
+    .optional(),
 });
 
-export const PhotoCaptureListSchema = z.array(PhotoCaptureSchema).refine(hasUniqueIds, 'photo ids must be unique');
+export const PhotoCaptureListSchema = z
+  .array(PhotoCaptureSchema)
+  .refine(hasUniqueIds, 'photo ids must be unique');
 
 export const PhotographyObjectiveSchema = z.object({
   id: IdSchema,
@@ -30,21 +34,27 @@ export const PhotographyObjectiveSchema = z.object({
   source: z.enum(['phone', 'mirrorless', 'either']).default('mirrorless'),
 });
 
-export const PhotographyGigSchema = z.object({
-  id: IdSchema,
-  status: ContentStatusSchema,
-  title: z.string().min(1),
-  brief: z.string().min(1),
-  clientId: IdSchema,
-  locationId: IdSchema,
-  districtId: IdSchema,
-  objectives: z.array(PhotographyObjectiveSchema).min(1),
-  reward: z.object({
-    currency: z.literal('meridian-credit'),
-    amount: z.number().int().nonnegative(),
-    reputation: z.number().int().min(-100).max(100).default(0),
-  }),
-}).refine((gig) => new Set(gig.objectives.map((objective) => objective.id)).size === gig.objectives.length, 'gig objective ids must be unique');
+export const PhotographyGigSchema = z
+  .object({
+    id: IdSchema,
+    status: ContentStatusSchema,
+    title: z.string().min(1),
+    brief: z.string().min(1),
+    clientId: IdSchema,
+    locationId: IdSchema,
+    districtId: IdSchema,
+    objectives: z.array(PhotographyObjectiveSchema).min(1),
+    reward: z.object({
+      currency: z.literal('meridian-credit'),
+      amount: z.number().int().nonnegative(),
+      reputation: z.number().int().min(-100).max(100).default(0),
+    }),
+  })
+  .refine(
+    (gig) =>
+      new Set(gig.objectives.map((objective) => objective.id)).size === gig.objectives.length,
+    'gig objective ids must be unique',
+  );
 
 export type PhotoCapture = z.infer<typeof PhotoCaptureSchema>;
 export type PhotographyGig = z.infer<typeof PhotographyGigSchema>;

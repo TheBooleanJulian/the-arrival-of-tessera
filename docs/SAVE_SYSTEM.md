@@ -27,6 +27,11 @@ Proposed initial model: three manual slots plus autosave. Autosave after mission
 - Record sync status and retry transient failures.
 - Cloud upload should be initiated only after the player opts into sign-in/cloud saving.
 
+## Version history
+
+- **Version 1:** the starting contract, with mission ids and photograph ids.
+- **Version 2 (0.3.0-alpha.1):** adds `missionProgress`, the status and completed objective ids of each mission. The migration from version 1 adds an empty progress map and keeps everything else. Photographs stay as `photographIds`; their image bytes and metadata live in the media repository (D31).
+
 ## Suggested save payload
 
 ```ts
@@ -51,6 +56,7 @@ interface GameSave {
     completedMissionIds: string[];
     activeMissionIds: string[];
   };
+  missionProgress: Record<string, { status: string; completedObjectiveIds: string[] }>;
   narrativeFlags: Record<string, boolean | number | string>;
   relationships: Record<string, Record<string, number | string>>;
   districtStates: Record<string, Record<string, number>>;

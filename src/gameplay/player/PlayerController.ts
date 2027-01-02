@@ -1,11 +1,9 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
+import { PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from './playerDimensions';
 import type { PlanarVelocity } from './playerMovement';
 
-export const PLAYER_RADIUS = 0.35;
-/** Half the height of the capsule's straight section. Total height is 2 * (half + radius) = 1.6 m. */
-export const PLAYER_HALF_HEIGHT = 0.45;
-export const PLAYER_CENTER_HEIGHT = PLAYER_HALF_HEIGHT + PLAYER_RADIUS;
+export { PLAYER_CENTER_HEIGHT, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from './playerDimensions';
 
 const GRAVITY = 9.81;
 const TERMINAL_FALL_SPEED = 30;
@@ -87,6 +85,17 @@ export class PlayerController {
   /** Blends the last two simulation positions for display. `alpha` is 0–1 between fixed steps. */
   interpolate(alpha: number, out: THREE.Vector3): THREE.Vector3 {
     return out.lerpVectors(this.previous, this.current, alpha);
+  }
+
+  /** Moves the player to a saved position at once, with no interpolation trail or leftover speed. */
+  teleport(position: THREE.Vector3Like): void {
+    this.assertAlive();
+    this.verticalSpeed = 0;
+    this.grounded = false;
+    this.previous.set(position.x, position.y, position.z);
+    this.current.copy(this.previous);
+    this.body.setTranslation(position, true);
+    this.body.setNextKinematicTranslation(this.current);
   }
 
   dispose(): void {

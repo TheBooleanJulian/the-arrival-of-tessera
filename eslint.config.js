@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'test-results', 'playwright-report', 'public/tbj-splash.js'],
+    // public/shell holds unmodified copies from the shared TBJ shell; not ours to lint or restyle.
+    ignores: ['dist', 'coverage', 'test-results', 'playwright-report', 'public/shell', 'src/shell'],
   },
   js.configs.recommended,
   {
@@ -29,8 +30,21 @@ export default tseslint.config(
     },
   },
   {
-    // Build, test and config files sit outside the typed project, so they are linted without type info.
-    files: ['**/*.js', '**/*.mjs', '*.config.ts'],
+    // Config files are typed by tsconfig.node.json, without type-aware rules.
+    files: ['*.config.ts'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: {
+        project: './tsconfig.node.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: globals.node,
+    },
+  },
+  {
+    // Build and test scripts sit outside the typed project, so they are linted without type info.
+    files: ['**/*.js', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
       globals: globals.node,
