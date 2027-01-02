@@ -51,3 +51,37 @@ Added unit tests cover manifest validation and streamer lifecycle. Run `npm run 
 - Improved the district blockout target with fixed collision proxies for the ground and building masses. It now restores the scene's previous background and removes its physics bodies during unload.
 
 These changes complete more of the reusable streaming/assembly infrastructure, but they do not complete the Eastbank production environment or make the blockout scene player-navigable. Asset definitions, a production Eastbank route, player/camera integration and physical-device profiling remain outstanding.
+
+
+## Phase 3A — production asset pipeline contract
+
+The first production asset milestone is a reusable Eastbank kit, not a full district build. The greybox remains the spatial reference and must stay playable while assets are swapped in.
+
+### Asset contract
+
+- Author in metres, with +Y up and a documented forward axis. Export GLB with transforms applied and origins/pivots documented per asset class.
+- Keep render meshes separate from collision proxies. Collision must be low-complexity and authored as named primitives or simplified meshes.
+- Use stable IDs matching chunk manifest asset keys; never derive IDs from filenames at runtime.
+- Required metadata: asset ID, version, category, source file, licence/creator, dimensions, pivot, collision profile, texture set, LOD availability and optionality.
+- Keep texture targets at 512–1024 px for ordinary props; permit higher only with a documented close-up need and device budget evidence.
+- Provide LOD0/LOD1 for repeated or large objects. Instancing is preferred for repeated static props where it improves measured draw calls.
+- Avoid baked-in lighting on reusable assets unless the asset is explicitly a lightmap-baked scene component.
+
+### Eastbank first kit
+
+1. Street/footpath/kerb modular segments.
+2. HDB-like residential facade modules and stair/connector modules.
+3. Shopfront facade, awning, shutters and signage blanks.
+4. Courtyard paving, wall, bench, planter and tree variants.
+5. Doors/windows as separate interaction-capable objects.
+
+### Acceptance gates
+
+- Asset manifest validates before loading.
+- Every required asset key resolves; optional missing assets produce a visible diagnostic and safe placeholder.
+- Collision profile and pivot are checked in an asset preview scene.
+- Unload releases geometries, materials, textures and physics bodies owned by the chunk.
+- Representative desktop and mobile memory, frame-time and draw-call measurements are recorded before raising budgets.
+- Greybox fallback remains available if an asset fails to load.
+
+No asset production is claimed by this contract. Modelling begins only after the Eastbank route and interaction bounds are accepted.
