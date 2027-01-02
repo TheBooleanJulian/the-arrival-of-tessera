@@ -22,6 +22,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each release entry ma
 - Canon update from the owner's pack: GDD, Tessera science bible, architecture, technical specification, production roadmap and decision register (D17 to D23). Protagonist age 29.
 - Touch controls on touch devices: a virtual stick, a Run hold, one-finger look and two-finger pinch zoom.
 - Mobile browser profile (Pixel 7 emulation, landscape) in Playwright.
+- Asset pipeline pilot: a script that generates five placeholder Eastbank GLB modules, a validated kit manifest and tests. The kit is not used by any scene yet. See `docs/ASSET_PIPELINE.md`.
 
 ### Changed
 

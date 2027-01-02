@@ -126,7 +126,7 @@ docs/           design canon, architecture, decisions, production plan, screensh
 public/         static assets: the shared TBJ shell (public/shell, unmodified), news.json
 ```
 
-Design canon lives in `docs/`. Start with `docs/GDD.md`, `docs/ARCHITECTURE.md` and `docs/TECHNICAL_SPEC.md`. Project rules for agents are in `AGENTS.md`.
+Design canon lives in `docs/`. Start with `docs/GDD.md`, `docs/ARCHITECTURE.md` and `docs/TECHNICAL_SPEC.md`. 3D asset conventions and the placeholder Eastbank kit are in `docs/ASSET_PIPELINE.md`. Project rules for agents are in `AGENTS.md`.
 
 ## Save data
 
