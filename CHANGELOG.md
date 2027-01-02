@@ -9,7 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each release entry ma
 - Main menu, settings, credits, pause and the first-launch explanation come from the shared TBJ shell (v1.1.0, unmodified copy in `public/shell/`). The shell also asks for landscape on phones.
 - New game asks for Joey's presentation (male or female) before play starts.
 - Fullscreen and landscape lock when play starts, as in Straits Run. Leaving fullscreen pauses the game.
-- Save slots: three manual slots and an autosave, in this browser's IndexedDB. Continue resumes the most recent save. Autosave runs when the player quits to the menu and when a mission completes.
+- Save slots: three manual slots and an autosave, in this browser's IndexedDB. Continue resumes the most recent save. Autosave runs when the player quits to the menu and when a mission completes. If saving fails on quitting, the game asks before anything is lost. When every slot is in use, New Game asks which save to replace.
 - Interaction system: the nearest interactable shows a prompt, and its key or button starts the interaction.
 - Dialogue box for the dialogue runtime: replies appear on screen, and a line with no replies continues with the interact key. Dialogue blocks movement while it is open.
 - Phone: a camera that photographs evidence in view, and a journal that separates what was recorded from the player's interpretation. Photographs are saved as ids.
@@ -18,7 +18,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each release entry ma
 - Title wordmark in the brand display face, with a restrained spatial-anomaly effect that is off under reduced motion. No title font is bundled: Michroma is only PROPOSED (D32).
 - Touch buttons for interact, photograph, phone and pause.
 - Key bindings for interact, phone, photograph and journal. The shell's settings can rebind them. Pause stays on Esc and the touch Pause button.
-- Phase 2 to 5 foundations from `dev`, now wired into the session: dialogue runtime and validation, mission events and journal, evidence journal, photography capture and gallery, narrative and world-state save adapters, cloud and save comparison, and district streaming.
+- Phase 2 to 5 foundations from `dev`, retained as modules: mission events and journal, evidence journal, photography capture and gallery, media repository, world-state save adapter, cloud and save comparison, and district streaming. They are tested but not wired into the session. The session uses only the dialogue runtime, mission progression and the narrative save adapter.
 - Canon update from the owner's pack: GDD, Tessera science bible, architecture, technical specification, production roadmap and decision register (D17 to D23). Protagonist age 29.
 - Touch controls on touch devices: a virtual stick, a Run hold, one-finger look and two-finger pinch zoom.
 - Mobile browser profile (Pixel 7 emulation, landscape) in Playwright.
@@ -33,6 +33,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each release entry ma
 
 ### Not yet built
 
+- Media capture and photograph mission events. The phone records a photograph's id and its evidence only: it does not use `capturePhoto`, store an image or emit a mission event.
 - Eastbank content and story scripts; real dialogue; the main menu backdrop (a placeholder until the first arc scene exists); audio; cloud saves; camera collision; gamepad; analogue stick; a physical-device test pass.
 
 ## 0.1.0 (unreleased)

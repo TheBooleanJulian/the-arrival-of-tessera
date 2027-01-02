@@ -3,9 +3,9 @@
   "game": "the-arrival-of-tessera",
   "entries": [
     {
-      "id": "0.3.0",
+      "id": "0.3.0-alpha.1",
       "type": "release",
-      "version": "0.3.0",
+      "version": "0.3.0-alpha.1",
       "date": "2027-01-02",
       "title": { "en": "Main menu, saves and the phone" },
       "changes": [
@@ -36,9 +36,8 @@
       ]
     },
     {
-      "id": "0.2.0",
-      "type": "release",
-      "version": "0.2.0",
+      "id": "touch-controls",
+      "type": "post",
       "date": "2027-01-02",
       "title": { "en": "Touch controls and canon update" },
       "changes": [

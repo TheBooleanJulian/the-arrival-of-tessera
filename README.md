@@ -130,7 +130,7 @@ Design canon lives in `docs/`. Start with `docs/GDD.md`, `docs/ARCHITECTURE.md` 
 
 ## Save data
 
-Saves are local by default. Progress is kept in this browser's IndexedDB: three manual slots and an autosave. New Game fills the first empty manual slot, autosave runs when you quit to the menu, and Continue resumes the most recent save. Progress is lost if browser data is cleared, or if you use another browser or device. Cloud backup is not available yet. The game never saves to the cloud without an explicit sign-in, and that path is not built.
+Saves are local by default. Progress is kept in this browser's IndexedDB: three manual slots and an autosave. New Game fills the first empty manual slot and asks which save to replace when every slot is in use. Autosave runs when you quit to the menu, and the game asks before quitting if that save fails. Continue resumes the most recent save. Progress is lost if browser data is cleared, or if you use another browser or device. Cloud backup is not available yet. The game never saves to the cloud without an explicit sign-in, and that path is not built.
 
 ## Known limits
 
