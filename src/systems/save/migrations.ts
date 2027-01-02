@@ -26,6 +26,7 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
     migrate: (raw) => ({
       ...raw,
       schemaVersion: 3,
+      photoCaptures: [],
       researchProgress: {
         reviewedRecordIds: [],
         acceptedHypothesisIds: [],
