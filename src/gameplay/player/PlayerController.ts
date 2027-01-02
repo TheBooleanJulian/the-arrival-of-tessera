@@ -89,6 +89,17 @@ export class PlayerController {
     return out.lerpVectors(this.previous, this.current, alpha);
   }
 
+  /** Moves the player to a saved position at once, with no interpolation trail or leftover speed. */
+  teleport(position: THREE.Vector3Like): void {
+    this.assertAlive();
+    this.verticalSpeed = 0;
+    this.grounded = false;
+    this.previous.set(position.x, position.y, position.z);
+    this.current.copy(this.previous);
+    this.body.setTranslation(position, true);
+    this.body.setNextKinematicTranslation(this.current);
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;

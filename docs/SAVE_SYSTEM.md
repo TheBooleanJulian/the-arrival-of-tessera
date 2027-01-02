@@ -27,6 +27,11 @@ Proposed initial model: three manual slots plus autosave. Autosave after mission
 - Record sync status and retry transient failures.
 - Cloud upload should be initiated only after the player opts into sign-in/cloud saving.
 
+## Version history
+
+- **Version 1 (0.1.0 to 0.2.0):** the starting contract, with mission ids and photograph ids.
+- **Version 2 (0.3.0):** full `missions` progress and `photos` records replace `photographIds`. The migration from version 1 keeps mission ids as progress and refuses a version 1 save that lists photographs, because it has no records to migrate (D31).
+
 ## Suggested save payload
 
 ```ts

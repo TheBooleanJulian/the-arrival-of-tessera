@@ -1,5 +1,10 @@
 export interface StoredPhotoMedia {
-  id: string; blob: Blob; mimeType: string; width: number; height: number; createdAt: string;
+  id: string;
+  blob: Blob;
+  mimeType: string;
+  width: number;
+  height: number;
+  createdAt: string;
 }
 export interface PhotoMediaRepository {
   put(media: StoredPhotoMedia): Promise<void>;
@@ -10,11 +15,18 @@ export interface PhotoMediaRepository {
 /** IndexedDB media store. Image blobs never enter JSON save records. */
 export class IndexedDbPhotoMediaRepository implements PhotoMediaRepository {
   private database: Promise<IDBDatabase> | null = null;
-  constructor(private readonly databaseName = 'arrival-of-tessera-media', private readonly storeName = 'photos', private readonly maxPhotoBytes = 8 * 1024 * 1024) {}
+  constructor(
+    private readonly databaseName = 'arrival-of-tessera-media',
+    private readonly storeName = 'photos',
+    private readonly maxPhotoBytes = 8 * 1024 * 1024,
+  ) {}
   async put(media: StoredPhotoMedia): Promise<void> {
-    if (media.blob.size === 0 || media.blob.size > this.maxPhotoBytes) throw new Error('Photo media exceeds the configured size limit');
+    if (media.blob.size === 0 || media.blob.size > this.maxPhotoBytes)
+      throw new Error('Photo media exceeds the configured size limit');
     const db = await this.open();
-    await runTransaction(db, this.storeName, 'readwrite', (store) => { store.put(media); });
+    await runTransaction(db, this.storeName, 'readwrite', (store) => {
+      store.put(media);
+    });
   }
   async get(id: string): Promise<StoredPhotoMedia | null> {
     const db = await this.open();
@@ -25,7 +37,9 @@ export class IndexedDbPhotoMediaRepository implements PhotoMediaRepository {
   }
   async delete(id: string): Promise<void> {
     const db = await this.open();
-    await runTransaction(db, this.storeName, 'readwrite', (store) => { store.delete(id); });
+    await runTransaction(db, this.storeName, 'readwrite', (store) => {
+      store.delete(id);
+    });
   }
   async listIds(): Promise<string[]> {
     const db = await this.open();
@@ -39,16 +53,24 @@ export class IndexedDbPhotoMediaRepository implements PhotoMediaRepository {
     this.database = new Promise((resolve, reject) => {
       const request = indexedDB.open(this.databaseName, 1);
       request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(this.storeName)) request.result.createObjectStore(this.storeName, { keyPath: 'id' });
+        if (!request.result.objectStoreNames.contains(this.storeName))
+          request.result.createObjectStore(this.storeName, { keyPath: 'id' });
       };
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error('Unable to open photo media database'));
-      request.onblocked = () => reject(new Error('Photo media database upgrade is blocked by another tab'));
+      request.onerror = () =>
+        reject(request.error ?? new Error('Unable to open photo media database'));
+      request.onblocked = () =>
+        reject(new Error('Photo media database upgrade is blocked by another tab'));
     });
     return this.database;
   }
 }
-function runTransaction<T = void>(db: IDBDatabase, name: string, mode: IDBTransactionMode, operation: (store: IDBObjectStore, resolve: (value: T) => void) => void): Promise<T> {
+function runTransaction<T = void>(
+  db: IDBDatabase,
+  name: string,
+  mode: IDBTransactionMode,
+  operation: (store: IDBObjectStore, resolve: (value: T) => void) => void,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(name, mode);
     operation(tx.objectStore(name), resolve);

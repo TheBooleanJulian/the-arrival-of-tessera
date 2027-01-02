@@ -1,23 +1,31 @@
 import * as THREE from 'three';
 import { DEFAULT_INPUT_BINDINGS } from '@/data/config/defaultBindings';
+import type { ActionId, InputBindings } from '@/data/schemas/input';
 import { AssetCache } from '@/engine/assets/AssetCache';
 import { GameLoop } from '@/engine/loop/GameLoop';
-import { InputManager } from '@/engine/input/InputManager';
+import { InputManager, type InputState } from '@/engine/input/InputManager';
 import { PhysicsWorld } from '@/engine/physics/PhysicsWorld';
 import { createRenderer, type RendererHandle } from '@/engine/renderer/createRenderer';
 import { SceneManager, type SceneContext } from '@/engine/scene/SceneManager';
+import type { Vec3 } from '@/gameplay/interaction/interactables';
+import type { MechanicsController } from '@/gameplay/session/mechanics';
 import { createEventBus } from '@/shared/events/eventBus';
 import type { GameEventBus, GameEvents } from '@/shared/events/gameEvents';
+import { DEG_PER_RAD } from '@/shared/math';
 import { DevTestScene } from '@/world/environment/DevTestScene';
 import type { RuntimeStats } from './runtimeStats';
 
 const STATS_INTERVAL_MS = 250;
 const CAMERA_FOV_DEGREES = 60;
+const EMPTY_HELD: ReadonlySet<ActionId> = new Set();
+const ZERO_LOOK = { x: 0, y: 0 } as const;
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
   container: HTMLElement;
   signal: AbortSignal;
+  /** Key bindings from the shell's settings. Defaults to the built-in bindings. */
+  bindings?: InputBindings;
   onStats: (stats: RuntimeStats) => void;
 }
 
@@ -33,6 +41,7 @@ export class Game {
   private readonly rendererHandle: RendererHandle;
   private readonly physics: PhysicsWorld;
   private readonly sceneManager: SceneManager;
+  private readonly devScene: DevTestScene;
   private readonly input: InputManager;
   private readonly loop: GameLoop;
   private readonly assets: AssetCache;
@@ -41,6 +50,7 @@ export class Game {
   private readonly camera: THREE.PerspectiveCamera;
   private readonly resizeObserver: ResizeObserver;
   private readonly onStats: (stats: RuntimeStats) => void;
+  private mechanics: MechanicsController | null = null;
   private disposed = false;
 
   private frames = 0;
@@ -53,6 +63,7 @@ export class Game {
     rendererHandle: RendererHandle;
     physics: PhysicsWorld;
     sceneManager: SceneManager;
+    devScene: DevTestScene;
     input: InputManager;
     loop: GameLoop;
     assets: AssetCache;
@@ -65,6 +76,7 @@ export class Game {
     this.rendererHandle = parts.rendererHandle;
     this.physics = parts.physics;
     this.sceneManager = parts.sceneManager;
+    this.devScene = parts.devScene;
     this.input = parts.input;
     this.loop = parts.loop;
     this.assets = parts.assets;
@@ -92,7 +104,7 @@ export class Game {
       const context: SceneContext = { scene, camera, physics, assets, events };
       sceneManager = new SceneManager(context);
 
-      const input = new InputManager(DEFAULT_INPUT_BINDINGS, options.canvas);
+      const input = new InputManager(options.bindings ?? DEFAULT_INPUT_BINDINGS, options.canvas);
       const loopHolder: { game: Game | null } = { game: null };
       const loop = new GameLoop({
         fixedUpdate: (dt) => {
@@ -103,7 +115,8 @@ export class Game {
         },
       });
 
-      await sceneManager.activate(new DevTestScene());
+      const devScene = new DevTestScene();
+      await sceneManager.activate(devScene);
       throwIfAborted(options.signal);
 
       const resizeObserver = new ResizeObserver(() => {
@@ -116,6 +129,7 @@ export class Game {
         rendererHandle: handle,
         physics,
         sceneManager,
+        devScene,
         input,
         loop,
         assets,
@@ -140,9 +154,36 @@ export class Game {
     this.loop.start();
   }
 
+  /** Stops simulation and rendering, and releases input. Used by pause, menus and loading. */
+  pause(): void {
+    this.assertAlive();
+    this.loop.stop();
+    this.input.disable();
+  }
+
   enableInput(): void {
     this.assertAlive();
     this.input.enable();
+  }
+
+  disableInput(): void {
+    this.assertAlive();
+    this.input.disable();
+  }
+
+  /** Updates the key bindings, for example after the player changes them in the shell's settings. */
+  setBindings(bindings: InputBindings): void {
+    this.input.setBindings(bindings);
+  }
+
+  /** Connects or disconnects the gameplay mechanics (dialogue, phone, photography). */
+  setMechanics(mechanics: MechanicsController | null): void {
+    this.mechanics = mechanics;
+  }
+
+  /** Fires a one-shot action as if its key or touch button had been pressed. */
+  press(action: ActionId): void {
+    this.input.pressTouch(action);
   }
 
   /** Virtual stick from the touch overlay. Values take effect on the next fixed step. */
@@ -153,6 +194,17 @@ export class Game {
   /** Run hold from the touch overlay. */
   setTouchRun(running: boolean): void {
     this.input.setTouchRun(running);
+  }
+
+  /** Moves the player to a saved position, such as when loading a save. */
+  setPlayerPosition(position: Vec3): void {
+    this.devScene.setPlayerPosition(position);
+  }
+
+  /** Current simulated player position (capsule centre), in metres. */
+  playerPosition(): Vec3 | null {
+    const position = this.devScene.debugInfo().playerPosition;
+    return position ? [position.x, position.y, position.z] : null;
   }
 
   dispose(): void {
@@ -171,7 +223,26 @@ export class Game {
   private fixedUpdate(dt: number): void {
     if (this.disposed) return;
     const input = this.input.consume();
-    this.sceneManager.fixedUpdate(dt, input);
+    const mechanics = this.mechanics;
+    if (mechanics) {
+      const debug = this.devScene.debugInfo();
+      if (debug.playerPosition !== null) {
+        const p = debug.playerPosition;
+        mechanics.update(
+          input.pressed,
+          {
+            position: [p.x, p.y, p.z],
+            yawRadians: (debug.cameraYawDeg ?? 0) / DEG_PER_RAD,
+          },
+          this.devScene.interactables,
+        );
+      }
+    }
+    // While a conversation or the phone is open the player stays put and the camera is still.
+    const sceneInput: InputState = mechanics?.blocksMovement
+      ? { held: EMPTY_HELD, pressed: input.pressed, look: ZERO_LOOK, zoom: 0 }
+      : input;
+    this.sceneManager.fixedUpdate(dt, sceneInput);
     this.physics.step();
     this.fixedSteps += 1;
   }

@@ -4,6 +4,7 @@ import type { InputState } from '@/engine/input/InputManager';
 import { disposeObject } from '@/engine/renderer/disposeObject';
 import type { SceneContext, SceneDebugInfo, SceneModule } from '@/engine/scene/SceneManager';
 import { OrbitCamera } from '@/gameplay/camera/OrbitCamera';
+import type { Interactable, Vec3 } from '@/gameplay/interaction/interactables';
 import {
   PLAYER_CENTER_HEIGHT,
   PLAYER_HALF_HEIGHT,
@@ -33,7 +34,34 @@ const OBSTACLES: readonly BoxSpec[] = [
   { position: [0, 1.5, -7], size: [6, 3, 0.5], color: 0x2f3542 },
 ];
 
-const SPAWN = new THREE.Vector3(0, PLAYER_CENTER_HEIGHT, 4);
+/** Placeholder start point in the test scene. Matches DEVELOPMENT_START.position in newGame.ts. */
+export const TEST_SCENE_SPAWN: readonly [number, number, number] = [0, PLAYER_CENTER_HEIGHT, 4];
+
+/**
+ * Placeholder interactables for the test scene: a stand-in character to talk to and an instrument
+ * to photograph. The guide is within reach of the spawn point; the instrument is straight ahead in
+ * the camera's starting view. Neither is story content.
+ */
+export const TEST_SCENE_INTERACTABLES: readonly Interactable[] = [
+  {
+    id: 'dev-guide-npc',
+    kind: 'dialogue',
+    targetId: 'dev-guide',
+    position: [-1.2, PLAYER_CENTER_HEIGHT, 2.4],
+    radius: 2.6,
+    label: 'the guide',
+  },
+  {
+    id: 'dev-instrument',
+    kind: 'evidence',
+    targetId: 'dev-instrument-reading',
+    position: [0.6, 0.5, 1.6],
+    radius: 2.6,
+    label: 'the instrument',
+  },
+];
+
+const SPAWN = new THREE.Vector3(...TEST_SCENE_SPAWN);
 /** Arrow-key look rate, in the same pixel units as mouse drag. */
 const KEY_LOOK_PIXELS_PER_SECOND = 600;
 const PIVOT_OFFSET = new THREE.Vector3(0, 0.7, 0);
@@ -41,6 +69,7 @@ const BACKGROUND_COLOUR = 0x0b0e1a;
 
 export class DevTestScene implements SceneModule {
   readonly id = 'dev-test-scene';
+  readonly interactables: readonly Interactable[] = TEST_SCENE_INTERACTABLES;
   private context: SceneContext | null = null;
   private player: PlayerController | null = null;
   private readonly camera = new OrbitCamera();
@@ -80,6 +109,30 @@ export class DevTestScene implements SceneModule {
       this.bodies.push(body);
     }
 
+    // Stand-in props for the placeholder interactables. Static visuals only: they have no collider.
+    const guide = TEST_SCENE_INTERACTABLES[0];
+    const instrument = TEST_SCENE_INTERACTABLES[1];
+    if (guide) {
+      const guideMesh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.3, 1.0, 6, 12),
+        new THREE.MeshStandardMaterial({ color: 0x6f7fd8, roughness: 0.7 }),
+      );
+      guideMesh.position.set(guide.position[0], 0.8, guide.position[2]);
+      guideMesh.castShadow = true;
+      scene.add(guideMesh);
+      this.objects.push(guideMesh);
+    }
+    if (instrument) {
+      const instrumentMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 1.0, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0xd8b46f, roughness: 0.55 }),
+      );
+      instrumentMesh.position.set(instrument.position[0], 0.5, instrument.position[2]);
+      instrumentMesh.castShadow = true;
+      scene.add(instrumentMesh);
+      this.objects.push(instrumentMesh);
+    }
+
     if (signal.aborted) {
       this.unload();
       return Promise.resolve();
@@ -94,6 +147,13 @@ export class DevTestScene implements SceneModule {
     this.objects.push(this.playerMesh);
     this.focus.copy(SPAWN);
     return Promise.resolve();
+  }
+
+  /** Puts the player at a saved or start position. Does nothing before the scene has loaded. */
+  setPlayerPosition(position: Vec3): void {
+    if (!this.player) return;
+    this.player.teleport({ x: position[0], y: position[1], z: position[2] });
+    this.focus.set(position[0], position[1], position[2]);
   }
 
   fixedUpdate(dt: number, input: InputState): void {
