@@ -41,3 +41,10 @@ Joey's role is to document, compare, question and communicate. Research progress
 - No 2042 spatial traversal mechanic exists.
 
 See MISSION_BIBLE.md for the current campaign design baseline.
+
+
+## Persistence update — save schema v3
+
+Research progression now has a dedicated save field containing reviewed record IDs, accepted hypothesis IDs and reached capability IDs. The v2-to-v3 migration adds an empty research state and preserves all existing mission, relationship, district, evidence and photo references. The research save adapter copies arrays in both directions to avoid mutating the live store or save object.
+
+This persists progression state only; the research record catalogue, hypothesis definitions and provenance remain authored content. Runtime integration with the research UI, mission events and relationship/district choice effects is still outstanding.
