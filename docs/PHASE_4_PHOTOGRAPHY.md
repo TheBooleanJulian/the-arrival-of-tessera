@@ -31,3 +31,8 @@
 ## First playable milestone
 
 Implement one proposed Old Harbour community-event assignment after the Eastbank vertical slice is stable. It should teach framing and subject selection, require a small set of purposeful photographs, and unlock a short client interaction. Do not build a photo-editing suite.
+
+
+## Persistence boundary update — 2027-01-02
+
+The existing media repository stores image blobs separately from save JSON and the current game save stores photo IDs. This is intentionally not yet a complete gallery persistence layer: capture metadata is not yet round-tripped in the save, and the UI does not yet expose list/open/delete operations. Next work is to persist validated capture metadata, reconcile orphaned media IDs, implement thumbnail generation and establish aggregate quota/retention behaviour. A per-photo 8 MiB guard is not an aggregate quota policy.
