@@ -26,7 +26,7 @@ Prefer modular GLB assets, consistent scale, named materials, sensible pivots an
 ## UI direction
 Readable, restrained and diegetic where useful, but do not sacrifice legibility. Camera, journal and dialogue interfaces should have distinct interaction modes. Use text and icon redundancy rather than colour-only cues.
 
-## Title and menu (0.3.0)
+## Title and menu (0.3.0-alpha.1)
 
 - Title wordmark: "THE ARRIVAL OF" in the brand display face, with "TESSERA" in Michroma (PROPOSED, D32). The Tessera anomaly effect is a restrained offset of two colour copies in the brand cyan and magenta. It stops under reduced motion.
 - Main menu: the shared TBJ shell (D28). Its backdrop is a placeholder gradient and grid until a scene from the first arc exists (D37).
