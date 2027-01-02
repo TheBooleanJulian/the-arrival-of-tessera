@@ -85,3 +85,8 @@ The first production asset milestone is a reusable Eastbank kit, not a full dist
 - Greybox fallback remains available if an asset fails to load.
 
 No asset production is claimed by this contract. Modelling begins only after the Eastbank route and interaction bounds are accepted.
+
+
+## Asset pipeline and Phase 3A
+
+See [PHASE_3A_ASSET_PIPELINE.md](./PHASE_3A_ASSET_PIPELINE.md) for the production asset contract and [NEXT_WORK_SEQUENCE.md](./NEXT_WORK_SEQUENCE.md) for dependency order and blockers.
