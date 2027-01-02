@@ -20,6 +20,19 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
     to: 2,
     migrate: (raw) => ({ ...raw, schemaVersion: 2, missionProgress: {} }),
   },
+  {
+    from: 2,
+    to: 3,
+    migrate: (raw) => ({
+      ...raw,
+      schemaVersion: 3,
+      researchProgress: {
+        reviewedRecordIds: [],
+        acceptedHypothesisIds: [],
+        reachedCapabilityIds: [],
+      },
+    }),
+  },
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
