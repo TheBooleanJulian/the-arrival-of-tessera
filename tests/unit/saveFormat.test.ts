@@ -103,7 +103,12 @@ describe('save migration', () => {
 
   it('runs a migration chain one version at a time', () => {
     const current = sampleSave();
-    const { missionProgress: _missionProgress, researchProgress: _researchProgress, schemaVersion: _schemaVersion, ...rest } = current;
+    const {
+      missionProgress: _missionProgress,
+      researchProgress: _researchProgress,
+      schemaVersion: _schemaVersion,
+      ...rest
+    } = current;
     void _missionProgress;
     void _researchProgress;
     void _schemaVersion;
@@ -111,7 +116,19 @@ describe('save migration', () => {
     const chain: SaveMigration[] = [
       { from: 0, to: 1, migrate: (raw) => ({ ...raw, schemaVersion: 1 }) },
       { from: 1, to: 2, migrate: (raw) => ({ ...raw, schemaVersion: 2, missionProgress: {} }) },
-      { from: 2, to: 3, migrate: (raw) => ({ ...raw, schemaVersion: 3, researchProgress: { reviewedRecordIds: [], acceptedHypothesisIds: [], reachedCapabilityIds: [] } }) },
+      {
+        from: 2,
+        to: 3,
+        migrate: (raw) => ({
+          ...raw,
+          schemaVersion: 3,
+          researchProgress: {
+            reviewedRecordIds: [],
+            acceptedHypothesisIds: [],
+            reachedCapabilityIds: [],
+          },
+        }),
+      },
     ];
     expect(migrateSaveToCurrent(legacy, chain, 3)).toEqual(current);
   });
