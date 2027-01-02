@@ -29,7 +29,7 @@ function sampleSave(overrides: Partial<GameSave> = {}): GameSave {
 }
 
 describe('new game save', () => {
-  it('creates a valid v1 save for either presentation, with Joey as the player', () => {
+  it('creates a valid current-version save for either presentation, with Joey as the player', () => {
     const female = createNewGameSave({
       saveId: 's',
       slotId: 'slot-1',
@@ -87,18 +87,31 @@ describe('save migration', () => {
   });
 
   it('runs a migration chain one version at a time', () => {
-    const v1 = sampleSave();
-    const { schemaVersion: _ignored, ...rest } = v1;
+    const current = sampleSave();
+    const { schemaVersion: _ignored, ...rest } = current;
     void _ignored;
     const legacy = { ...rest, schemaVersion: 0 };
+    const steps: string[] = [];
     const chain: SaveMigration[] = [
       {
         from: 0,
         to: 1,
-        migrate: (raw) => ({ ...raw, schemaVersion: 1 }),
+        migrate: (raw) => {
+          steps.push('0->1');
+          return { ...raw, schemaVersion: 1 };
+        },
+      },
+      {
+        from: 1,
+        to: 2,
+        migrate: (raw) => {
+          steps.push('1->2');
+          return { ...raw, schemaVersion: 2 };
+        },
       },
     ];
-    expect(migrateSaveToCurrent(legacy, chain, 1)).toEqual(v1);
+    expect(migrateSaveToCurrent(legacy, chain)).toEqual(current);
+    expect(steps).toEqual(['0->1', '1->2']);
   });
 
   it('reports a gap in the migration chain', () => {

@@ -1,5 +1,5 @@
 import type { Presentation } from '@/data/schemas/character';
-import type { DistrictState } from '@/data/schemas/district';
+import type { DistrictId, DistrictState } from '@/data/schemas/district';
 import {
   GameSaveSchema,
   CURRENT_SAVE_SCHEMA_VERSION,
@@ -15,7 +15,8 @@ export const DEVELOPMENT_START = {
   chapterId: 'prologue',
   districtId: 'eastbank',
   locationId: 'dev-test-scene',
-  position: [0, 0.8, 0] as [number, number, number],
+  // Matches the test scene's spawn height (PLAYER_CENTER_HEIGHT), so a new game does not drop onto the ground.
+  position: [0, 0.9, 4] as [number, number, number],
 } as const;
 
 /**
@@ -28,6 +29,14 @@ const PLACEHOLDER_DISTRICT_STATE: DistrictState = {
   economicHealth: 50,
   socialCohesion: 50,
   infrastructureStability: 50,
+};
+
+export const PLACEHOLDER_DISTRICT_STATES: Record<DistrictId, DistrictState> = {
+  eastbank: PLACEHOLDER_DISTRICT_STATE,
+  'meridian-central': PLACEHOLDER_DISTRICT_STATE,
+  foundry: PLACEHOLDER_DISTRICT_STATE,
+  northpoint: PLACEHOLDER_DISTRICT_STATE,
+  'old-harbour': PLACEHOLDER_DISTRICT_STATE,
 };
 
 export interface NewGameOptions {
@@ -61,17 +70,12 @@ export function createNewGameSave(options: NewGameOptions): GameSave {
       completedMissionIds: [],
       activeMissionIds: [],
     },
+    missions: {},
     narrativeFlags: {},
     relationships: {},
-    districtStates: {
-      eastbank: PLACEHOLDER_DISTRICT_STATE,
-      'meridian-central': PLACEHOLDER_DISTRICT_STATE,
-      foundry: PLACEHOLDER_DISTRICT_STATE,
-      northpoint: PLACEHOLDER_DISTRICT_STATE,
-      'old-harbour': PLACEHOLDER_DISTRICT_STATE,
-    },
+    districtStates: PLACEHOLDER_DISTRICT_STATES,
     discoveredEvidenceIds: [],
-    photographIds: [],
+    photos: [],
     settings: {},
   });
 }

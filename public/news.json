@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "game": "the-arrival-of-tessera",
+  "entries": [
+    {
+      "id": "0.3.0",
+      "type": "release",
+      "version": "0.3.0",
+      "date": "2027-01-02",
+      "title": { "en": "Main menu, saves and the phone" },
+      "changes": [
+        {
+          "kind": "new",
+          "text": {
+            "en": "Main menu, settings, credits and pause now come from the shared TBJ game shell."
+          }
+        },
+        {
+          "kind": "new",
+          "text": {
+            "en": "New game asks how Joey is portrayed, then saves to one of three local slots. Continue resumes your latest save."
+          }
+        },
+        {
+          "kind": "new",
+          "text": {
+            "en": "The development test scene has a placeholder guide to talk to and an instrument to photograph with the phone."
+          }
+        },
+        {
+          "kind": "improved",
+          "text": {
+            "en": "The title uses the Michroma wordmark. Phones play in landscape and ask for fullscreen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "0.2.0",
+      "type": "release",
+      "version": "0.2.0",
+      "date": "2027-01-02",
+      "title": { "en": "Touch controls and canon update" },
+      "changes": [
+        {
+          "kind": "new",
+          "text": {
+            "en": "Touch devices get a virtual stick, a Run button, drag to look and pinch to zoom."
+          }
+        },
+        {
+          "kind": "improved",
+          "text": {
+            "en": "The design, science and story documents were updated from the owner's canon pack."
+          }
+        }
+      ]
+    },
+    {
+      "id": "0.1.0",
+      "type": "release",
+      "version": "0.1.0",
+      "date": "2027-01-01",
+      "title": { "en": "Foundation" },
+      "text": {
+        "en": "The engine, the technical test scene and the narrative and save foundations are in place. It is a development build, not the Eastbank slice."
+      }
+    }
+  ]
+}

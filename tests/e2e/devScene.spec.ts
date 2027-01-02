@@ -1,21 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { EXPECTED_AUTOPLAY_WARNING, readPosition, startGame } from './helpers';
+import { readPosition, startGame, watchForProblems } from './helpers';
 
 test.describe('dev test scene', () => {
-  test('renders after the splash, shows the HUD and footer, and logs no errors', async ({
-    page,
-  }) => {
-    const problems: string[] = [];
-    page.on('console', (message) => {
-      if (message.type() !== 'error' && message.type() !== 'warning') return;
-      if (EXPECTED_AUTOPLAY_WARNING.test(message.text())) return;
-      problems.push(`${message.type()}: ${message.text()}`);
-    });
-    page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  test('renders in play, shows the HUD and footer, and logs no errors', async ({ page }) => {
+    const problems = watchForProblems(page);
 
     await startGame(page);
 
-    await expect(page.getByText('Built by TheBooleanJulian')).toBeVisible();
+    // The game's own footer. The shell's copy in the hidden main menu is not the one tested here.
+    await expect(
+      page.getByRole('contentinfo').getByText('Built by TheBooleanJulian'),
+    ).toBeVisible();
     const canvas = page.locator('canvas.stage__canvas');
     const box = await canvas.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThan(200);
