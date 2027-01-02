@@ -91,11 +91,13 @@ describe('save migration', () => {
     const {
       missionProgress: _missionProgress,
       researchProgress: _researchProgress,
+      photoCaptures: _photoCaptures,
       schemaVersion: _schemaVersion,
       ...legacyFields
     } = current;
     void _missionProgress;
     void _researchProgress;
+    void _photoCaptures;
     void _schemaVersion;
     const legacy = { ...legacyFields, schemaVersion: 1 };
     expect(migrateSaveToCurrent(legacy)).toEqual(current);
@@ -111,6 +113,7 @@ describe('save migration', () => {
     } = current;
     void _missionProgress;
     void _researchProgress;
+    void _photoCaptures;
     void _schemaVersion;
     const legacy = { ...rest, schemaVersion: 0 };
     const chain: SaveMigration[] = [
