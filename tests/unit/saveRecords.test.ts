@@ -10,6 +10,7 @@ import {
 } from '@/systems/save/saveService';
 import type { SaveStore } from '@/systems/save/indexedDbSaveStore';
 import type { NarrativeSnapshot } from '@/narrative/state/narrativeStore';
+import { TEST_SCENE_SPAWN } from '@/world/environment/DevTestScene';
 
 const NOW = new Date('2027-01-02T10:00:00.000Z');
 
@@ -35,6 +36,7 @@ describe('save builder', () => {
 
   function input(overrides: Partial<BuildSaveInput> = {}): BuildSaveInput {
     return {
+      active: newSave('active', 'slot-3'),
       previous: null,
       slotId: 'slot-1',
       gameVersion: '0.3.0',
@@ -95,6 +97,58 @@ describe('save builder', () => {
   });
 });
 
+describe('save builder with a different playthrough in the destination slot', () => {
+  it('takes gameplay fields from the active save, and identity and revision from the slot', () => {
+    const active: GameSave = {
+      ...newSave('active', 'slot-1'),
+      accountId: 'account-active',
+      revision: 9,
+      relationships: { 'mei-tan': { trust: 3 } },
+      settings: { subtitles: true },
+    };
+    active.player.locationId = 'active-location';
+    active.districtStates.eastbank = { ...active.districtStates.eastbank, adoption: 72 };
+    const created = new Date('2027-01-01T00:00:00.000Z');
+    const previous: GameSave = {
+      ...newSave('stored', 'slot-2', created),
+      revision: 4,
+      relationships: { 'someone-else': { trust: -5 } },
+      settings: { subtitles: false },
+    };
+    previous.player.locationId = 'stored-location';
+
+    const next = buildSave({
+      active,
+      previous,
+      slotId: 'slot-2',
+      gameVersion: '0.3.0',
+      now: NOW,
+      newSaveId: () => 'unused',
+      presentation: 'female',
+      position: [0, 1, 0],
+      chapterId: 'prologue',
+      narrative: { flags: {}, missions: {}, discoveredEvidenceIds: [] },
+      photographIds: [],
+    });
+
+    expect(next.relationships).toEqual(active.relationships);
+    expect(next.districtStates).toEqual(active.districtStates);
+    expect(next.settings).toEqual(active.settings);
+    expect(next.player.locationId).toBe('active-location');
+    expect(next.saveId).toBe('stored');
+    expect(next.slotId).toBe('slot-2');
+    expect(next.accountId).toBeNull();
+    expect(next.createdAt).toBe(created.toISOString());
+    expect(next.revision).toBe(5);
+  });
+});
+
+describe('new game start', () => {
+  it('starts where the test scene spawns the player', () => {
+    expect(newSave('a', 'slot-1').player.position).toEqual([...TEST_SCENE_SPAWN]);
+  });
+});
+
 describe('save service', () => {
   it('picks the most recently written save, breaking ties by revision', () => {
     const older = newSave('older', 'slot-1', new Date('2027-01-01T09:00:00.000Z'));
@@ -120,6 +174,18 @@ describe('save service', () => {
       listing('slot-3', newSave('c', 'slot-3')),
     ];
     expect(chooseNewGameSlot(full)).toBe('autosave');
+  });
+
+  it('never chooses a damaged slot for a new game', () => {
+    const damaged: SlotListing = { slotId: 'slot-1', save: null, error: 'corrupt record' };
+    expect(chooseNewGameSlot([damaged])).toBe('slot-2');
+    expect(
+      chooseNewGameSlot([
+        damaged,
+        { ...damaged, slotId: 'slot-2' },
+        { ...damaged, slotId: 'slot-3' },
+      ]),
+    ).toBe('autosave');
   });
 
   it('reports a damaged slot as an error without hiding the other slots', async () => {

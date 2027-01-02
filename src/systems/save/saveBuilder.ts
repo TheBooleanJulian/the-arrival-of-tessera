@@ -1,11 +1,12 @@
 import type { Presentation } from '@/data/schemas/character';
 import type { NarrativeSnapshot } from '@/narrative/state/narrativeStore';
 import { withNarrativeSnapshot } from './narrativeSaveAdapter';
-import { createNewGameSave } from './newGame';
 import { GameSaveSchema, type GameSave, type SaveSlotId } from './saveSchema';
 
 export interface BuildSaveInput {
-  /** The save currently in the slot, or null when the slot is empty. */
+  /** The save being played. Gameplay state with no live source yet is carried over from it. */
+  readonly active: GameSave;
+  /** The save stored in the destination slot, or null when it is empty. Identity and revision only. */
   readonly previous: GameSave | null;
   readonly slotId: SaveSlotId;
   readonly gameVersion: string;
@@ -21,30 +22,25 @@ export interface BuildSaveInput {
 }
 
 /**
- * Pure: builds the save to write for the current state. A write to an occupied slot keeps the
- * save's identity and creation time and moves the revision forward, so stale writes are refused.
+ * Pure: builds the save to write for the current state. A write to an occupied slot keeps that
+ * slot's identity and creation time and moves its revision forward, so stale writes are refused.
+ * Nothing else comes from the stored save, which may belong to a different playthrough.
  */
 export function buildSave(input: BuildSaveInput): GameSave {
   const timestamp = input.now.toISOString();
-  const previous = input.previous;
-  const base =
-    previous ??
-    createNewGameSave({
-      saveId: input.newSaveId(),
-      slotId: input.slotId,
-      presentation: input.presentation,
-      gameVersion: input.gameVersion,
-      now: input.now,
-    });
-  const withNarrative = withNarrativeSnapshot(base, input.narrative);
+  const { active, previous } = input;
+  const withNarrative = withNarrativeSnapshot(active, input.narrative);
   return GameSaveSchema.parse({
     ...withNarrative,
     gameVersion: input.gameVersion,
+    saveId: previous ? previous.saveId : input.newSaveId(),
     slotId: input.slotId,
+    accountId: previous ? previous.accountId : active.accountId,
+    createdAt: previous ? previous.createdAt : timestamp,
     updatedAt: timestamp,
-    revision: previous ? previous.revision + 1 : base.revision,
+    revision: previous ? previous.revision + 1 : 0,
     player: {
-      ...base.player,
+      ...active.player,
       presentation: input.presentation,
       position: [input.position[0], input.position[1], input.position[2]],
     },

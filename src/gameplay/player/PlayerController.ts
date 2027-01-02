@@ -1,11 +1,9 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
+import { PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from './playerDimensions';
 import type { PlanarVelocity } from './playerMovement';
 
-export const PLAYER_RADIUS = 0.35;
-/** Half the height of the capsule's straight section. Total height is 2 * (half + radius) = 1.6 m. */
-export const PLAYER_HALF_HEIGHT = 0.45;
-export const PLAYER_CENTER_HEIGHT = PLAYER_HALF_HEIGHT + PLAYER_RADIUS;
+export { PLAYER_CENTER_HEIGHT, PLAYER_HALF_HEIGHT, PLAYER_RADIUS } from './playerDimensions';
 
 const GRAVITY = 9.81;
 const TERMINAL_FALL_SPEED = 30;

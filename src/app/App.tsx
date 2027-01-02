@@ -15,6 +15,7 @@ import { Notice } from '@/ui/hud/Notice';
 import { MechanicsHud } from '@/ui/mechanics/MechanicsHud';
 import { MenuBackdrop } from '@/ui/menu/MenuBackdrop';
 import { PresentationPicker } from '@/ui/menu/PresentationPicker';
+import { QuitDialog } from '@/ui/menu/QuitDialog';
 import { SlotPanel } from '@/ui/menu/SlotPanel';
 import { TouchControls } from '@/ui/touch/TouchControls';
 
@@ -78,6 +79,7 @@ export function App() {
       {playing && <Footer />}
       {phase === 'presenting' && <PresentationPicker />}
       <SlotPanel />
+      <QuitDialog />
       <Notice />
     </div>
   );

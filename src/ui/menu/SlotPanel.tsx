@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   closeSlotPanel,
   deleteSlot,
@@ -6,10 +6,18 @@ import {
   loadFromSlot,
   saveCurrentToSlot,
   slotLabel,
+  startNewGameInSlot,
 } from '@/app/sessionController';
-import { useSessionStore, type SlotPanelState } from '@/app/sessionStore';
+import { useSessionStore, type SlotPanelMode, type SlotPanelState } from '@/app/sessionStore';
 import type { SlotListing } from '@/systems/save/saveService';
 import type { SaveSlotId } from '@/systems/save/saveSchema';
+import { ModalDialog } from './ModalDialog';
+
+const HEADINGS: Record<SlotPanelMode, string> = {
+  load: 'Load Game',
+  save: 'Save Game',
+  new: 'New Game',
+};
 
 interface PendingConfirm {
   readonly panel: SlotPanelState;
@@ -17,7 +25,7 @@ interface PendingConfirm {
 }
 
 /**
- * The game's own load/save panel, separate from the shell's saves. Game saves live in IndexedDB
+ * The game's own load, save and replace panel, separate from the shell's saves. Game saves live in IndexedDB
  * (three manual slots and the autosave), so this panel lists exactly those.
  */
 export function SlotPanel() {
@@ -27,98 +35,101 @@ export function SlotPanel() {
   // Tied to the panel object, so closing or reopening the panel clears any pending confirmation.
   const [pending, setPending] = useState<PendingConfirm | null>(null);
 
-  useEffect(() => {
-    if (!panel) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!panel.busy) closeSlotPanel();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [panel]);
-
   if (!panel) return null;
 
   const { mode, slots, busy, error } = panel;
   const pendingConfirm = pending !== null && pending.panel === panel ? pending.slotId : null;
   const visibleSlots = mode === 'save' ? slots.filter((slot) => slot.slotId !== 'autosave') : slots;
-  const heading = mode === 'load' ? 'Load Game' : 'Save Game';
+  const writeTo = mode === 'new' ? startNewGameInSlot : saveCurrentToSlot;
 
   return (
-    <div className="modal" role="presentation">
-      <div
-        className="modal__panel slots"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="slots-title"
-        data-testid="slot-panel"
-        data-mode={mode}
-      >
-        <header className="slots__header">
-          <div>
-            <p className="modal__eyebrow">{busy ? 'Working…' : 'Local saves on this device'}</p>
-            <h2 className="modal__title" id="slots-title">
-              {heading}
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="button"
-            data-testid="slot-panel-close"
-            disabled={busy}
-            onClick={() => closeSlotPanel()}
-          >
-            {mode === 'load' ? 'Back' : 'Cancel'}
-          </button>
-        </header>
+    <ModalDialog
+      labelledBy="slots-title"
+      className="slots"
+      testId="slot-panel"
+      mode={mode}
+      busy={busy}
+      onCancel={closeSlotPanel}
+    >
+      <header className="slots__header">
+        <div>
+          <p className="modal__eyebrow">{busy ? 'Working…' : 'Local saves on this device'}</p>
+          <h2 className="modal__title" id="slots-title">
+            {HEADINGS[mode]}
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="button"
+          data-testid="slot-panel-close"
+          disabled={busy}
+          onClick={() => closeSlotPanel()}
+        >
+          {mode === 'save' ? 'Cancel' : 'Back'}
+        </button>
+      </header>
 
-        {!saveAvailable && (
-          <p className="slots__error" role="alert">
-            {saveUnavailableReason ?? 'Local saves are unavailable in this browser.'}
-          </p>
-        )}
-        {error !== null && (
-          <p className="slots__error" role="alert" data-testid="slot-panel-error">
-            {error}
-          </p>
-        )}
+      {!saveAvailable && (
+        <p className="slots__error" role="alert">
+          {saveUnavailableReason ?? 'Local saves are unavailable in this browser.'}
+        </p>
+      )}
+      {error !== null && (
+        <p className="slots__error" role="alert" data-testid="slot-panel-error">
+          {error}
+        </p>
+      )}
 
-        <ul className="slots__list">
-          {visibleSlots.map((slot) => (
-            <SlotRow
-              key={slot.slotId}
-              slot={slot}
-              mode={mode}
-              busy={busy}
-              confirming={pendingConfirm === slot.slotId}
-              onAskConfirm={() => setPending({ panel, slotId: slot.slotId })}
-              onCancelConfirm={() => setPending(null)}
-            />
-          ))}
-        </ul>
-        {mode === 'save' && (
-          <p className="modal__text">
-            The autosave slot is written automatically when you leave the game.
-          </p>
-        )}
-        <p className="ui-credit">Built by TheBooleanJulian</p>
-      </div>
-    </div>
+      {mode === 'new' && (
+        <p className="modal__text">
+          Every slot is in use. Choose a save to replace with the new game. To free a damaged slot,
+          go back and delete it from Load Game.
+        </p>
+      )}
+
+      <ul className="slots__list">
+        {visibleSlots.map((slot) => (
+          <SlotRow
+            key={slot.slotId}
+            slot={slot}
+            mode={mode}
+            busy={busy}
+            confirming={pendingConfirm === slot.slotId}
+            onAskConfirm={() => setPending({ panel, slotId: slot.slotId })}
+            onCancelConfirm={() => setPending(null)}
+            onWrite={() => void writeTo(slot.slotId)}
+          />
+        ))}
+      </ul>
+      {mode === 'save' && (
+        <p className="modal__text">
+          The autosave slot is written automatically when you leave the game.
+        </p>
+      )}
+      <p className="ui-credit">Built by TheBooleanJulian</p>
+    </ModalDialog>
   );
 }
 
 interface SlotRowProps {
   slot: SlotListing;
-  mode: 'load' | 'save';
+  mode: SlotPanelMode;
   busy: boolean;
   confirming: boolean;
   onAskConfirm: () => void;
   onCancelConfirm: () => void;
+  onWrite: () => void;
 }
 
-function SlotRow({ slot, mode, busy, confirming, onAskConfirm, onCancelConfirm }: SlotRowProps) {
+function SlotRow({
+  slot,
+  mode,
+  busy,
+  confirming,
+  onAskConfirm,
+  onCancelConfirm,
+  onWrite,
+}: SlotRowProps) {
   const { slotId, save, error } = slot;
   const label = slotLabel(slotId);
   const empty = save === null && error === null;
@@ -152,18 +163,18 @@ function SlotRow({ slot, mode, busy, confirming, onAskConfirm, onCancelConfirm }
             Load
           </button>
         )}
-        {mode === 'save' && empty && (
+        {mode !== 'load' && empty && (
           <button
             type="button"
             className="button button--accent"
             data-testid={`slot-save-${slotId}`}
             disabled={busy}
-            onClick={() => void saveCurrentToSlot(slotId)}
+            onClick={onWrite}
           >
-            Save here
+            {mode === 'new' ? 'Start here' : 'Save here'}
           </button>
         )}
-        {mode === 'save' && save !== null && !confirming && (
+        {mode !== 'load' && save !== null && !confirming && (
           <button
             type="button"
             className="button"
@@ -174,14 +185,14 @@ function SlotRow({ slot, mode, busy, confirming, onAskConfirm, onCancelConfirm }
             Replace
           </button>
         )}
-        {mode === 'save' && save !== null && confirming && (
+        {mode !== 'load' && save !== null && confirming && (
           <>
             <button
               type="button"
               className="button button--danger"
               data-testid={`slot-confirm-${slotId}`}
               disabled={busy}
-              onClick={() => void saveCurrentToSlot(slotId)}
+              onClick={onWrite}
             >
               Replace {label}
             </button>

@@ -27,7 +27,12 @@ import {
 import { enterFullscreen, wasOurFullscreen } from './fullscreen';
 import { Game } from './Game';
 import { setShellHooks, shell, shellBindings, shellKeyName, type ShellHooks } from './shellMenu';
-import { useSessionStore, type SessionPhase, type SlotPanelMode } from './sessionStore';
+import {
+  useSessionStore,
+  type SessionPhase,
+  type SlotPanelMode,
+  type SlotPanelState,
+} from './sessionStore';
 import type { RuntimeStats } from './runtimeStats';
 
 /**
@@ -48,10 +53,14 @@ let bootGeneration = 0;
 let hooksInstalled = false;
 let watcherInstalled = false;
 let fullscreenListenerInstalled = false;
-let autosaveChain: Promise<void> = Promise.resolve();
+/** Null when the progress is stored, or why it is not. */
+type AutosaveFailure = string | null;
+let autosaveChain: Promise<AutosaveFailure> = Promise.resolve(null);
 let saveIdCounter = 0;
 
 const OPTIONS_KEY = 'tessera-options';
+const SLOT_CHANGED =
+  'This slot was changed elsewhere, so nothing was replaced. Check what it holds now and choose again.';
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -132,6 +141,12 @@ export async function startApp(options: StartAppOptions): Promise<void> {
     (store) => ({ ok: true as const, store }),
     (error: unknown) => ({ ok: false as const, error }),
   );
+  /** For every exit before `saveStore` takes the connection, so none is left open. */
+  const closeUnusedStore = () => {
+    void storePromise.then((result) => {
+      if (result.ok) result.store.close();
+    });
+  };
 
   let createdGame: Game;
   try {
@@ -143,12 +158,14 @@ export async function startApp(options: StartAppOptions): Promise<void> {
       onStats: options.onStats,
     });
   } catch (error) {
+    closeUnusedStore();
     if (options.signal.aborted || generation !== bootGeneration) return;
     useSessionStore.getState().setBootError(messageOf(error));
     shell.fail();
     return;
   }
   if (options.signal.aborted || generation !== bootGeneration) {
+    closeUnusedStore();
     createdGame.dispose();
     return;
   }
@@ -157,7 +174,7 @@ export async function startApp(options: StartAppOptions): Promise<void> {
 
   const storeResult = await storePromise;
   if (options.signal.aborted || generation !== bootGeneration) {
-    if (storeResult.ok) storeResult.store.close();
+    closeUnusedStore();
     return;
   }
   if (storeResult.ok) {
@@ -218,6 +235,7 @@ export function stopApp(): void {
     phase: 'boot',
     bootError: null,
     slotPanel: null,
+    quit: null,
     activeSlotId: null,
     sessionPresentation: null,
     mechanics: null,
@@ -230,7 +248,7 @@ function installFullscreenListener(): void {
   document.addEventListener('fullscreenchange', () => {
     if (!wasOurFullscreen()) return;
     const state = useSessionStore.getState();
-    if (state.phase === 'playing' && state.slotPanel === null) shell.pause();
+    if (state.phase === 'playing' && state.slotPanel === null && state.quit === null) shell.pause();
   });
 }
 
@@ -308,7 +326,10 @@ async function beginNewGame(
   const state = useSessionStore.getState();
   if (options.requirePresenting && state.phase !== 'presenting') return;
   if (!game) return;
+  const generation = bootGeneration;
   state.setSessionPresentation(presentation);
+  // Clear old messages first, so a warning raised below is still showing when play starts.
+  state.setNotice(null);
 
   if (saveStore) {
     try {
@@ -317,9 +338,14 @@ async function beginNewGame(
       // Keep the last known listing; choosing a slot still works.
     }
   }
+  if (generation !== bootGeneration) return;
   const slotId = chooseNewGameSlot(slotListings);
-  useNarrativeStore.getState().reset();
-  useSessionStore.getState().setPhotos([]);
+  const taken = slotListings.find((listing) => listing.slotId === slotId);
+  if (saveStore && taken && (taken.save !== null || taken.error !== null)) {
+    // Nothing is free. The player picks what to replace; nothing is overwritten without asking.
+    await openSlotPanel('new');
+    return;
+  }
   const save = createNewGameSave({
     saveId: newSaveId(),
     slotId,
@@ -327,8 +353,6 @@ async function beginNewGame(
     gameVersion: __APP_VERSION__,
     now: new Date(),
   });
-  currentSave = save;
-  state.setActiveSlotId(slotId);
 
   if (!saveStore) {
     state.setNotice(
@@ -345,9 +369,32 @@ async function beginNewGame(
     }
     await refreshLatest();
   }
-  if (currentSave !== save) return;
-  useSessionStore.getState().setNotice(null);
-  beginPlay(save);
+  if (generation !== bootGeneration) return;
+  openSave(save);
+}
+
+/** Starts the new game in a slot the player chose, replacing the save they were shown there. */
+export async function startNewGameInSlot(slotId: SaveSlotId): Promise<void> {
+  enterFullscreen();
+  const store = saveStore;
+  const { slotPanel: panel, sessionPresentation: presentation } = useSessionStore.getState();
+  if (!store || !panel || panel.mode !== 'new' || panel.busy || !presentation) return;
+  const generation = bootGeneration;
+  const seen = await readSlotAsShown(store, panel, slotId);
+  if (!seen || generation !== bootGeneration) return;
+
+  const save = createNewGameSave({
+    saveId: newSaveId(),
+    slotId,
+    presentation,
+    gameVersion: __APP_VERSION__,
+    now: new Date(),
+    revision: seen.previous ? seen.previous.revision + 1 : 0,
+  });
+  if (!(await writeFromPanel(store, save))) return;
+  await refreshLatest();
+  if (generation !== bootGeneration) return;
+  openSave(save);
 }
 
 function beginPlay(save: GameSave): void {
@@ -390,6 +437,7 @@ function goToMenu(): void {
   state.setActiveSlotId(null);
   state.setSessionPresentation(null);
   state.setSlotPanel(null);
+  state.setQuit(null);
   state.setPhase('menu');
   shell.menu();
 }
@@ -415,23 +463,57 @@ async function continueLatest(): Promise<void> {
   }
 }
 
-async function quitToMenu(): Promise<void> {
+/** Saves, then leaves. If the save fails the session stays as it is and the player is asked. */
+export async function quitToMenu(): Promise<void> {
   const state = useSessionStore.getState();
-  const wasPlaying = state.phase === 'playing' && currentSave !== null;
+  if (state.quit?.busy) return;
+  const generation = bootGeneration;
   game?.pause();
-  if (wasPlaying) await queueAutosave();
+  if (state.phase === 'playing' && currentSave !== null) {
+    state.setQuit({ busy: true, error: state.quit?.error ?? null });
+    const failure = await queueAutosave();
+    if (generation !== bootGeneration) return;
+    if (failure !== null) {
+      // The dialog gives the reason, so the passing notice is not needed as well.
+      useSessionStore.getState().setNotice(null);
+      useSessionStore.getState().setQuit({ busy: false, error: failure });
+      return;
+    }
+  }
+  await leaveToMenu();
+}
+
+/** The player chose to leave without saving after a failed save. */
+export async function quitWithoutSaving(): Promise<void> {
+  const { quit } = useSessionStore.getState();
+  if (!quit || quit.busy) return;
+  useSessionStore.getState().setQuit({ busy: true, error: quit.error });
+  await leaveToMenu();
+}
+
+/** The player chose to go back to the game after a failed save. */
+export function cancelQuit(): void {
+  const { quit } = useSessionStore.getState();
+  if (!quit || quit.busy) return;
+  useSessionStore.getState().setQuit(null);
+  resumeIfPlaying();
+}
+
+async function leaveToMenu(): Promise<void> {
+  const generation = bootGeneration;
   if (shell.bare) {
     // Bare mode has no menu to return to; a reload is the clean way out of a test session.
     window.location.reload();
     return;
   }
   await refreshLatest();
+  if (generation !== bootGeneration) return;
   goToMenu();
 }
 
 function resumeIfPlaying(): void {
   const state = useSessionStore.getState();
-  if (state.phase !== 'playing' || state.slotPanel !== null) return;
+  if (state.phase !== 'playing' || state.slotPanel !== null || state.quit !== null) return;
   if (!game || !mechanics) return;
   game.start();
   game.enableInput();
@@ -456,20 +538,26 @@ async function refreshLatest(): Promise<void> {
   latestSave = pickLatestSave(saves);
 }
 
-function queueAutosave(): Promise<void> {
+function queueAutosave(): Promise<AutosaveFailure> {
   autosaveChain = autosaveChain.then(runAutosave, runAutosave);
   return autosaveChain;
 }
 
-async function runAutosave(): Promise<void> {
+async function runAutosave(): Promise<AutosaveFailure> {
   const store = saveStore;
   const save = currentSave;
   const g = game;
-  if (!store || !save || !g) return;
+  if (!save || !g) return null;
+  if (!store) {
+    return (
+      saveStoreError ?? 'Local saves are unavailable in this browser. Progress cannot be saved.'
+    );
+  }
   try {
     const previous = await store.load('autosave');
     const position = g.playerPosition() ?? save.player.position;
     const next = buildSave({
+      active: save,
       previous,
       slotId: 'autosave',
       gameVersion: __APP_VERSION__,
@@ -485,9 +573,11 @@ async function runAutosave(): Promise<void> {
     if (save.slotId === 'autosave' && currentSave === save) currentSave = next;
     shell.saved(true);
     await refreshLatest();
+    return null;
   } catch (error) {
     shell.saved(false);
     useSessionStore.getState().setNotice(`Autosave failed: ${messageOf(error)}`, 'error');
+    return messageOf(error);
   }
 }
 
@@ -497,7 +587,7 @@ export async function openSlotPanel(mode: SlotPanelMode): Promise<void> {
   game?.pause();
   const state = useSessionStore.getState();
   state.setSlotPanel({ mode, slots: slotListings, busy: true, error: null });
-  if (mode === 'load') state.setPhase('menu');
+  if (mode !== 'save') state.setPhase('menu');
 
   const store = saveStore;
   if (!store) {
@@ -532,7 +622,12 @@ export function closeSlotPanel(): void {
   const panel = useSessionStore.getState().slotPanel;
   if (!panel) return;
   useSessionStore.getState().setSlotPanel(null);
-  if (panel.mode === 'load') {
+  if (panel.mode === 'new' && shell.bare) {
+    // Bare mode has no menu to go back to. See leaveToMenu.
+    window.location.reload();
+    return;
+  }
+  if (panel.mode !== 'save') {
     void refreshLatest().then(() => {
       const state = useSessionStore.getState();
       if (state.phase === 'menu' && state.slotPanel === null) shell.menu();
@@ -546,6 +641,53 @@ function setPanelError(error: string): void {
   const panel = useSessionStore.getState().slotPanel;
   if (!panel) return;
   useSessionStore.getState().setSlotPanel({ ...panel, busy: false, error });
+}
+
+/** Lists the slots again in the open panel. A new panel state also drops any pending confirmation. */
+async function refreshSlotPanel(mode: SlotPanelMode, error: string | null): Promise<void> {
+  await refreshLatest();
+  if (useSessionStore.getState().slotPanel?.mode !== mode) return;
+  useSessionStore.getState().setSlotPanel({ mode, slots: slotListings, busy: false, error });
+}
+
+/**
+ * Reads the stored save before replacing it, and checks it is the one the player was shown. If
+ * another tab changed the slot, the panel shows what is there now and the player decides again.
+ */
+async function readSlotAsShown(
+  store: SaveStore,
+  panel: SlotPanelState,
+  slotId: SaveSlotId,
+): Promise<{ previous: GameSave | null } | null> {
+  const shown = panel.slots.find((slot) => slot.slotId === slotId)?.save ?? null;
+  useSessionStore.getState().setSlotPanel({ ...panel, busy: true, error: null });
+  let previous: GameSave | null;
+  try {
+    previous = await store.load(slotId);
+  } catch (error) {
+    setPanelError(`That save could not be read, so it was not replaced: ${messageOf(error)}`);
+    return null;
+  }
+  if (previous?.saveId !== shown?.saveId || previous?.revision !== shown?.revision) {
+    await refreshSlotPanel(panel.mode, SLOT_CHANGED);
+    return null;
+  }
+  return { previous };
+}
+
+/** Writes a save chosen in the panel. On failure the panel stays open and says why. */
+async function writeFromPanel(store: SaveStore, save: GameSave): Promise<boolean> {
+  try {
+    await store.write(save);
+    shell.saved(true);
+    return true;
+  } catch (error) {
+    shell.saved(false);
+    const mode = useSessionStore.getState().slotPanel?.mode;
+    if (error instanceof SaveConflictError && mode) await refreshSlotPanel(mode, SLOT_CHANGED);
+    else setPanelError(`Could not save: ${messageOf(error)}`);
+    return false;
+  }
 }
 
 export async function loadFromSlot(slotId: SaveSlotId): Promise<void> {
@@ -586,18 +728,13 @@ export async function saveCurrentToSlot(slotId: SaveSlotId): Promise<boolean> {
     return false;
   }
   const panel = useSessionStore.getState().slotPanel;
-  if (panel) useSessionStore.getState().setSlotPanel({ ...panel, busy: true, error: null });
-
-  let previous: GameSave | null;
-  try {
-    previous = await store.load(slotId);
-  } catch (error) {
-    setPanelError(`That save could not be read, so it was not replaced: ${messageOf(error)}`);
-    return false;
-  }
+  if (!panel || panel.mode !== 'save' || panel.busy) return false;
+  const seen = await readSlotAsShown(store, panel, slotId);
+  if (!seen) return false;
   const position = g.playerPosition() ?? save.player.position;
   const next = buildSave({
-    previous,
+    active: save,
+    previous: seen.previous,
     slotId,
     gameVersion: __APP_VERSION__,
     now: new Date(),
@@ -608,23 +745,12 @@ export async function saveCurrentToSlot(slotId: SaveSlotId): Promise<boolean> {
     narrative: currentNarrativeSnapshot(),
     photographIds: currentPhotoIds(),
   });
-  try {
-    await store.write(next);
-  } catch (error) {
-    const message =
-      error instanceof SaveConflictError
-        ? 'This slot was changed elsewhere. Close the panel and try again.'
-        : messageOf(error);
-    setPanelError(`Could not save: ${message}`);
-    shell.saved(false);
-    return false;
-  }
+  if (!(await writeFromPanel(store, next))) return false;
   currentSave = next;
   const state = useSessionStore.getState();
   state.setActiveSlotId(slotId);
   state.setSlotPanel(null);
   state.setNotice(`Saved to ${slotLabel(slotId)}.`, 'info');
-  shell.saved(true);
   await refreshLatest();
   resumeIfPlaying();
   return true;
@@ -691,7 +817,7 @@ function installHooks(): void {
     },
     canPause: () => {
       const state = useSessionStore.getState();
-      return state.phase === 'playing' && state.slotPanel === null;
+      return state.phase === 'playing' && state.slotPanel === null && state.quit === null;
     },
     pauseStop: () => {
       game?.pause();

@@ -52,11 +52,14 @@ export async function findLatestSave(store: SaveStore): Promise<GameSave | null>
   return pickLatestSave(saves);
 }
 
-/** The first manual slot with no save, or autosave when all three are taken. */
+/**
+ * The first empty manual slot, or autosave when there is none. A damaged slot is not empty: its
+ * contents may still be recoverable, so a new game never takes it.
+ */
 export function chooseNewGameSlot(listings: readonly SlotListing[]): SaveSlotId {
   for (const slotId of ['slot-1', 'slot-2', 'slot-3'] as const) {
     const listing = listings.find((candidate) => candidate.slotId === slotId);
-    if (!listing || listing.save === null) return slotId;
+    if (!listing || (listing.save === null && listing.error === null)) return slotId;
   }
   return 'autosave';
 }
