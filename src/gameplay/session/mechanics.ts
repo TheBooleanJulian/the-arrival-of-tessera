@@ -2,7 +2,6 @@ import type { ActionId } from '@/data/schemas/input';
 import type { DialogueGraph } from '@/data/schemas/dialogue';
 import type { Evidence } from '@/data/schemas/evidence';
 import type { Mission } from '@/data/schemas/mission';
-import type { Photo } from '@/data/schemas/photo';
 import {
   advanceDialogue,
   chooseOption,
@@ -24,6 +23,13 @@ import { findPhotoTarget } from '../photography/framing';
  */
 
 export type PhoneMode = 'closed' | 'camera' | 'journal';
+
+/** A photograph taken in the session. Only its id is saved; `takenAt` is not kept across a reload. */
+export interface Photo {
+  readonly id: string;
+  readonly evidenceId: string | null;
+  readonly takenAt: string | null;
+}
 
 export interface JournalEntry {
   readonly id: string;
@@ -57,6 +63,11 @@ export interface MechanicsDeps {
   readonly narrative: {
     read(): NarrativeSnapshot;
     write(next: NarrativeSnapshot): void;
+  };
+  /** Photographs taken this session. The session keeps them and saves their ids. */
+  readonly photos: {
+    read(): readonly Photo[];
+    write(next: readonly Photo[]): void;
   };
   /** The key currently bound to an action, for prompts. */
   keyName(action: ActionId): string;
@@ -186,9 +197,10 @@ export class MechanicsController {
       return;
     }
     const snapshot = this.deps.narrative.read();
+    const photos = this.deps.photos.read();
     const evidence = this.deps.evidence.get(target.targetId) ?? null;
     const photo: Photo = {
-      id: `photo-${snapshot.photos.length + 1}`,
+      id: `photo-${photos.length + 1}`,
       evidenceId: evidence?.id ?? null,
       takenAt: this.deps.now().toISOString(),
     };
@@ -196,11 +208,8 @@ export class MechanicsController {
       evidence && !snapshot.discoveredEvidenceIds.includes(evidence.id)
         ? [...snapshot.discoveredEvidenceIds, evidence.id]
         : snapshot.discoveredEvidenceIds;
-    this.deps.narrative.write({
-      ...snapshot,
-      photos: [...snapshot.photos, photo],
-      discoveredEvidenceIds: discovered,
-    });
+    this.deps.narrative.write({ ...snapshot, discoveredEvidenceIds: discovered });
+    this.deps.photos.write([...photos, photo]);
     this.setMessage(`Photographed ${target.label}.`);
   }
 
@@ -275,7 +284,7 @@ export class MechanicsController {
       dialogue,
       phone: this.phone,
       journal,
-      photos: snapshot.photos,
+      photos: this.deps.photos.read(),
       message: this.message,
       blocksMovement: this.blocksMovement,
     };

@@ -15,7 +15,8 @@ export const DEVELOPMENT_START = {
   chapterId: 'prologue',
   districtId: 'eastbank',
   locationId: 'dev-test-scene',
-  position: [0, 0.8, 0] as [number, number, number],
+  /** Matches TEST_SCENE_SPAWN in DevTestScene.ts. Replace with the Eastbank start when it exists. */
+  position: [0, 0.9, 4] as [number, number, number],
 } as const;
 
 /**

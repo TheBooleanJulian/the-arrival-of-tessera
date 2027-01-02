@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE_GRAPH_LIST } from '@/data/content/dialogues';
-import { EVIDENCE_BY_ID } from '@/data/content/evidence';
+import { EVIDENCE_BY_ID } from '@/data/content/evidenceIndex';
 import type { ActionId } from '@/data/schemas/input';
 import { TEST_SCENE_INTERACTABLES, TEST_SCENE_SPAWN } from '@/world/environment/DevTestScene';
 import {
   MechanicsController,
   type MechanicsDeps,
   type MechanicsView,
+  type Photo,
   type PlayerFrame,
 } from '@/gameplay/session/mechanics';
 import { buildDialogueRegistry } from '@/narrative/dialogue/registry';
@@ -20,11 +21,12 @@ const DIALOGUES = buildDialogueRegistry(DIALOGUE_GRAPH_LIST, new Set());
 const MESSAGE_MS = 4000;
 
 function emptySnapshot(): NarrativeSnapshot {
-  return { flags: {}, missions: {}, discoveredEvidenceIds: [], photos: [] };
+  return { flags: {}, missions: {}, discoveredEvidenceIds: [] };
 }
 
 function harness() {
   let snapshot = emptySnapshot();
+  let photos: Photo[] = [];
   let clock = Date.parse('2027-01-02T09:00:00.000Z');
   const views: MechanicsView[] = [];
   const deps: MechanicsDeps = {
@@ -35,6 +37,12 @@ function harness() {
       read: () => snapshot,
       write: (next) => {
         snapshot = next;
+      },
+    },
+    photos: {
+      read: () => photos,
+      write: (next) => {
+        photos = [...next];
       },
     },
     keyName: (action: ActionId) => {
@@ -53,6 +61,7 @@ function harness() {
     mechanics,
     views,
     snapshot: () => snapshot,
+    photos: () => photos,
     advance: (ms: number) => {
       clock += ms;
     },
@@ -151,7 +160,7 @@ describe('mechanics: phone and photography', () => {
   it('records a photograph of evidence in frame and discovers that evidence', () => {
     const h = harness();
     h.step(['capturePhoto']);
-    expect(h.snapshot().photos).toEqual([
+    expect(h.photos()).toEqual([
       expect.objectContaining({ id: 'photo-1', evidenceId: 'dev-instrument-reading' }),
     ]);
     expect(h.snapshot().discoveredEvidenceIds).toEqual(['dev-instrument-reading']);
@@ -162,7 +171,7 @@ describe('mechanics: phone and photography', () => {
     const h = harness();
     h.step(['capturePhoto']);
     h.step(['capturePhoto']);
-    expect(h.snapshot().photos).toHaveLength(2);
+    expect(h.photos()).toHaveLength(2);
     expect(h.snapshot().discoveredEvidenceIds).toEqual(['dev-instrument-reading']);
   });
 
@@ -170,7 +179,7 @@ describe('mechanics: phone and photography', () => {
     const h = harness();
     h.step(['capturePhoto'], FACING_AWAY);
     expect(h.latest().message).toBe('Nothing in frame.');
-    expect(h.snapshot().photos).toHaveLength(0);
+    expect(h.photos()).toHaveLength(0);
   });
 
   it('refuses the shutter while the journal is showing', () => {
@@ -178,7 +187,7 @@ describe('mechanics: phone and photography', () => {
     h.step(['openJournal']);
     expect(h.latest().phone).toBe('journal');
     h.step(['capturePhoto']);
-    expect(h.snapshot().photos).toHaveLength(0);
+    expect(h.photos()).toHaveLength(0);
   });
 
   it('lists discovered evidence in the journal, keeping observation and interpretation apart', () => {

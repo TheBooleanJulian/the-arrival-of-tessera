@@ -7,3 +7,4 @@ public/shell
 src/shell
 docs
 package-lock.json
+wrangler.jsonc

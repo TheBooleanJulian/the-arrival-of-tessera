@@ -1,14 +1,14 @@
 import { CHARACTERS } from '@/data/content/characters';
 import { DIALOGUE_GRAPH_LIST } from '@/data/content/dialogues';
-import { EVIDENCE_BY_ID } from '@/data/content/evidence';
+import { EVIDENCE_BY_ID } from '@/data/content/evidenceIndex';
 import { MISSIONS } from '@/data/content/missions';
 import type { Presentation } from '@/data/schemas/character';
 import type { ActionId } from '@/data/schemas/input';
 import type { DialogueGraph } from '@/data/schemas/dialogue';
-import { MechanicsController, type MechanicsView } from '@/gameplay/session/mechanics';
+import { MechanicsController, type MechanicsView, type Photo } from '@/gameplay/session/mechanics';
 import { buildDialogueRegistry } from '@/narrative/dialogue/registry';
-import { currentNarrativeSnapshot, useNarrativeStore } from '@/narrative/state/narrativeStore';
-import type { NarrativeSnapshot } from '@/narrative/state/narrativeStore';
+import { useNarrativeStore, type NarrativeSnapshot } from '@/narrative/state/narrativeStore';
+import { narrativeSnapshotFromSave } from '@/systems/save/narrativeSaveAdapter';
 import {
   openSaveStore,
   SaveConflictError,
@@ -73,13 +73,23 @@ function newSaveId(): string {
   return `save-${Date.now().toString(36)}-${saveIdCounter}`;
 }
 
-function snapshotFromSave(save: GameSave): NarrativeSnapshot {
+/** The narrative slice as the game holds it now. */
+function currentNarrativeSnapshot(): NarrativeSnapshot {
+  const state = useNarrativeStore.getState();
   return {
-    flags: save.narrativeFlags,
-    missions: save.missions,
-    discoveredEvidenceIds: save.discoveredEvidenceIds,
-    photos: save.photos,
+    flags: state.flags,
+    missions: state.missions,
+    discoveredEvidenceIds: state.discoveredEvidenceIds,
   };
+}
+
+function currentPhotoIds(): string[] {
+  return useSessionStore.getState().photos.map((photo) => photo.id);
+}
+
+/** A save keeps photograph ids only, so a reloaded photograph has no evidence link or time. */
+function photosFromSave(save: GameSave): Photo[] {
+  return save.photographIds.map((id) => ({ id, evidenceId: null, takenAt: null }));
 }
 
 export function slotLabel(slotId: SaveSlotId): string {
@@ -237,6 +247,12 @@ function createMechanics(): MechanicsController {
         useNarrativeStore.getState().replace(next);
       },
     },
+    photos: {
+      read: () => useSessionStore.getState().photos,
+      write: (next) => {
+        useSessionStore.getState().setPhotos(next);
+      },
+    },
     keyName: (action) => shellKeyName(action),
     now: () => new Date(),
     onAutosave: () => {
@@ -303,6 +319,7 @@ async function beginNewGame(
   }
   const slotId = chooseNewGameSlot(slotListings);
   useNarrativeStore.getState().reset();
+  useSessionStore.getState().setPhotos([]);
   const save = createNewGameSave({
     saveId: newSaveId(),
     slotId,
@@ -349,7 +366,8 @@ function beginPlay(save: GameSave): void {
 }
 
 function openSave(save: GameSave): void {
-  useNarrativeStore.getState().replace(snapshotFromSave(save));
+  useNarrativeStore.getState().replace(narrativeSnapshotFromSave(save));
+  useSessionStore.getState().setPhotos(photosFromSave(save));
   currentSave = save;
   useSessionStore.getState().setActiveSlotId(save.slotId);
   beginPlay(save);
@@ -365,6 +383,7 @@ function goToMenu(): void {
   mechanics = null;
   game?.setMechanics(null);
   useNarrativeStore.getState().reset();
+  useSessionStore.getState().setPhotos([]);
   currentSave = null;
   const state = useSessionStore.getState();
   state.setMechanics(null);
@@ -460,6 +479,7 @@ async function runAutosave(): Promise<void> {
       position,
       chapterId: save.progression.chapterId,
       narrative: currentNarrativeSnapshot(),
+      photographIds: currentPhotoIds(),
     });
     await store.write(next);
     if (save.slotId === 'autosave' && currentSave === save) currentSave = next;
@@ -586,6 +606,7 @@ export async function saveCurrentToSlot(slotId: SaveSlotId): Promise<boolean> {
     position,
     chapterId: save.progression.chapterId,
     narrative: currentNarrativeSnapshot(),
+    photographIds: currentPhotoIds(),
   });
   try {
     await store.write(next);
@@ -701,6 +722,7 @@ function handleOnMenu(): void {
   mechanics = null;
   game?.setMechanics(null);
   useNarrativeStore.getState().reset();
+  useSessionStore.getState().setPhotos([]);
   currentSave = null;
   const state = useSessionStore.getState();
   const phase: SessionPhase = 'menu';

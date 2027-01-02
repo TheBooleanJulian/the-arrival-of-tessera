@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Presentation } from '@/data/schemas/character';
-import type { MechanicsView } from '@/gameplay/session/mechanics';
+import type { MechanicsView, Photo } from '@/gameplay/session/mechanics';
 import type { SaveSlotId } from '@/systems/save/saveSchema';
 import type { SlotListing } from '@/systems/save/saveService';
 
@@ -33,8 +33,11 @@ interface SessionStore {
   activeSlotId: SaveSlotId | null;
   sessionPresentation: Presentation | null;
   mechanics: MechanicsView | null;
+  /** Photographs taken in the current session. Saved as ids only. */
+  photos: readonly Photo[];
   showDevHud: boolean;
   setPhase: (phase: SessionPhase) => void;
+  setPhotos: (photos: readonly Photo[]) => void;
   setBootError: (message: string | null) => void;
   setSlotPanel: (panel: SlotPanelState | null) => void;
   setNotice: (text: string | null, tone?: 'info' | 'error') => void;
@@ -57,9 +60,13 @@ export const useSessionStore = create<SessionStore>()((set) => ({
   activeSlotId: null,
   sessionPresentation: null,
   mechanics: null,
+  photos: [],
   showDevHud: true,
   setPhase: (phase) => {
     set({ phase });
+  },
+  setPhotos: (photos) => {
+    set({ photos });
   },
   setBootError: (bootError) => {
     set({ bootError });

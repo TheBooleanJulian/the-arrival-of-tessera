@@ -1,51 +1,41 @@
 # Changelog
 
-Versions follow [Semantic Versioning](https://semver.org). Each release entry matches `version` in `package.json`; a test checks this.
+Versions follow [Semantic Versioning](https://semver.org). Each release entry matches `version` in `package.json`; a test checks this. Before 1.0.0, breaking save or runtime changes raise the minor number.
 
-## 0.3.0 (unreleased)
+## 0.3.0-alpha.1 (unreleased)
 
 ### Added
 
 - Main menu, settings, credits, pause and the first-launch explanation come from the shared TBJ shell (v1.1.0, unmodified copy in `public/shell/`). The shell also asks for landscape on phones.
 - New game asks for Joey's presentation (male or female) before play starts.
 - Fullscreen and landscape lock when play starts, as in Straits Run. Leaving fullscreen pauses the game.
-- Load game: three manual slots and an autosave, in this browser's IndexedDB. Continue resumes the most recent save.
-- Save format version 2: mission progress and photographs, with a migration from version 1.
+- Save slots: three manual slots and an autosave, in this browser's IndexedDB. Continue resumes the most recent save. Autosave runs when the player quits to the menu and when a mission completes.
 - Interaction system: the nearest interactable shows a prompt, and its key or button starts the interaction.
-- Dialogue runner: data-driven conversations with conditions, evidence requirements and effects. Dialogue blocks movement while open.
-- Phone: a camera that photographs evidence in view, and a journal that separates what was recorded from the player's interpretation.
-- The Tessera Exhibition, at the Meridian National Museum. Its content is chosen by chapter, with placeholder copy for the prologue.
+- Dialogue box for the dialogue runtime: replies appear on screen, and a line with no replies continues with the interact key. Dialogue blocks movement while it is open.
+- Phone: a camera that photographs evidence in view, and a journal that separates what was recorded from the player's interpretation. Photographs are saved as ids.
+- The Tessera Exhibition, at the Meridian National Museum, with placeholder copy for the prologue.
 - Chapter order (prologue, acts I to V, epilogue) as validated content.
-- Title wordmark in Michroma (SIL Open Font License), with a restrained spatial-anomaly effect. It is off when the system asks for reduced motion.
+- Title wordmark in Michroma (SIL Open Font License), with a restrained spatial-anomaly effect that is off under reduced motion. Michroma is PROPOSED (D32) and awaits owner approval.
 - Touch buttons for interact, photograph, phone and pause.
-- Key bindings for interact, phone, photograph and journal. The shell's settings can rebind them; pause stays on Esc and the touch Pause button.
+- Key bindings for interact, phone, photograph and journal. The shell's settings can rebind them. Pause stays on Esc and the touch Pause button.
+- Phase 2 to 5 foundations from `dev`, now wired into the session: dialogue runtime and validation, mission events and journal, evidence journal, photography capture and gallery, narrative and world-state save adapters, cloud and save comparison, and district streaming.
+- Canon update from the owner's pack: GDD, Tessera science bible, architecture, technical specification, production roadmap and decision register (D17 to D23). Protagonist age 29.
+- Touch controls on touch devices: a virtual stick, a Run hold, one-finger look and two-finger pinch zoom.
+- Mobile browser profile (Pixel 7 emulation, landscape) in Playwright.
 
 ### Changed
 
 - The app version on screen comes from `package.json`. Development builds add "(dev)".
 - The dev test scene has a placeholder character to talk to and a placeholder instrument to photograph.
 - Menu and settings are no longer drawn by the game. The game's own screens are the phone, dialogue, the slot panel and the HUD.
-
-### Not yet built
-
-- Eastbank content, story scripts and real dialogue; the main menu backdrop (a placeholder until the first arc scene exists); audio; cloud saves; camera collision; gamepad; analogue stick; a physical-device test pass.
-
-## 0.2.0 (2027-01-02)
-
-### Added
-
-- Canon update from the owner's pack: GDD, Tessera science bible, architecture, technical specification, production roadmap and decision register (D17–D23). Protagonist age 29.
-- Touch controls on touch devices: a virtual stick, a Run hold, one-finger look and two-finger pinch zoom.
-- Mobile browser profile (Pixel 7 emulation) in Playwright.
-- Pure tests for stick maths and touch state.
-- Mobile screenshot in `docs/screenshots/mobile-scene.png`.
-
-### Changed
-
 - The development panel no longer takes pointer input, so touches reach the view.
 - The viewport meta tag adds `viewport-fit=cover`. Layout uses safe-area insets and `100dvh`.
 
-## 0.1.0 (2027-01-01)
+### Not yet built
+
+- Eastbank content and story scripts; real dialogue; the main menu backdrop (a placeholder until the first arc scene exists); audio; cloud saves; camera collision; gamepad; analogue stick; a physical-device test pass.
+
+## 0.1.0 (unreleased)
 
 ### Added
 

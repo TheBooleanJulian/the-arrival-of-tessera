@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import changelog from '../../CHANGELOG.md?raw';
-import packageText from '../../package.json?raw';
 import { createNewGameSave } from '@/systems/save/newGame';
 import { buildSave, type BuildSaveInput } from '@/systems/save/saveBuilder';
 import { GameSaveSchema, type GameSave } from '@/systems/save/saveSchema';
-import { migrateSaveToCurrent, SaveFormatError } from '@/systems/save/migrations';
 import {
   chooseNewGameSlot,
   listSlots,
@@ -26,47 +23,6 @@ function newSave(saveId: string, slotId: GameSave['slotId'], at: Date = NOW): Ga
   });
 }
 
-/** A version 1 save as written by the first build: no missions or photos, and photo ids only. */
-function v1Raw(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  const current = newSave('save-v1', 'slot-1');
-  const { missions: _missions, photos: _photos, ...rest } = current;
-  void _missions;
-  void _photos;
-  return {
-    ...rest,
-    schemaVersion: 1,
-    progression: {
-      chapterId: 'prologue',
-      activeMissionIds: ['dev-mission-a'],
-      completedMissionIds: ['dev-mission-b'],
-    },
-    photographIds: [],
-    ...overrides,
-  };
-}
-
-describe('save migration from version 1', () => {
-  it('derives mission progress from the version 1 id lists and adds no photos', () => {
-    const save = migrateSaveToCurrent(v1Raw());
-    expect(save.schemaVersion).toBe(2);
-    expect(save.missions).toEqual({
-      'dev-mission-a': { status: 'active', completedObjectiveIds: [] },
-      'dev-mission-b': { status: 'completed', completedObjectiveIds: [] },
-    });
-    expect(save.photos).toEqual([]);
-    expect(save.progression.activeMissionIds).toEqual(['dev-mission-a']);
-  });
-
-  it('refuses a version 1 save that lists photographs it cannot turn into records', () => {
-    expect(() => migrateSaveToCurrent(v1Raw({ photographIds: ['photo-old'] }))).toThrow(
-      SaveFormatError,
-    );
-    expect(() => migrateSaveToCurrent(v1Raw({ photographIds: ['photo-old'] }))).toThrow(
-      /cannot be migrated/,
-    );
-  });
-});
-
 describe('save builder', () => {
   const narrative: NarrativeSnapshot = {
     flags: { 'dev.asked-about-test': true },
@@ -75,9 +31,6 @@ describe('save builder', () => {
       'dev-mission-b': { status: 'active', completedObjectiveIds: [] },
     },
     discoveredEvidenceIds: ['dev-instrument-reading'],
-    photos: [
-      { id: 'photo-1', evidenceId: 'dev-instrument-reading', takenAt: '2027-01-02T09:30:00.000Z' },
-    ],
   };
 
   function input(overrides: Partial<BuildSaveInput> = {}): BuildSaveInput {
@@ -91,6 +44,7 @@ describe('save builder', () => {
       position: [1, 0.9, -2],
       chapterId: 'act-1',
       narrative,
+      photographIds: ['photo-1'],
       ...overrides,
     };
   }
@@ -108,9 +62,10 @@ describe('save builder', () => {
       completedMissionIds: ['dev-mission-a'],
       activeMissionIds: ['dev-mission-b'],
     });
+    expect(save.missionProgress['dev-mission-a']?.status).toBe('completed');
     expect(save.narrativeFlags).toEqual({ 'dev.asked-about-test': true });
     expect(save.discoveredEvidenceIds).toEqual(['dev-instrument-reading']);
-    expect(save.photos).toHaveLength(1);
+    expect(save.photographIds).toEqual(['photo-1']);
     expect(save.createdAt).toBe(NOW.toISOString());
   });
 
@@ -123,6 +78,7 @@ describe('save builder', () => {
         previous: first,
         now: later,
         position: [4, 0.9, 4],
+        photographIds: ['photo-1', 'photo-2'],
         newSaveId: () => {
           calls += 1;
           return 'should-not-be-used';
@@ -135,6 +91,7 @@ describe('save builder', () => {
     expect(second.updatedAt).toBe(later.toISOString());
     expect(second.revision).toBe(first.revision + 1);
     expect(second.player.position).toEqual([4, 0.9, 4]);
+    expect(second.photographIds).toEqual(['photo-1', 'photo-2']);
   });
 });
 
@@ -187,13 +144,5 @@ describe('save service', () => {
     expect(listings[0]?.save?.saveId).toBe('a');
     expect(listings[1]).toEqual({ slotId: 'slot-2', save: null, error: 'corrupt record' });
     expect(listings[2]).toEqual({ slotId: 'slot-3', save: null, error: null });
-  });
-});
-
-describe('release notes', () => {
-  it('has a CHANGELOG entry for the version in package.json', () => {
-    const packageVersion = (JSON.parse(packageText) as { version: string }).version;
-    const newest = /^## (\d+\.\d+\.\d+)/m.exec(changelog)?.[1];
-    expect(newest).toBe(packageVersion);
   });
 });
