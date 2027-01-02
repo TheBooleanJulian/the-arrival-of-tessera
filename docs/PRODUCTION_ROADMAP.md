@@ -208,5 +208,7 @@ The project follows Semantic Versioning with prereleases during development. Use
 | 0.2.0 | Phase 1 vertical-slice milestone | All acceptance and regression gates pass |
 | 0.3.0-alpha.1 | Phase 2 narrative integration | Runtime composition, content validation, journal/dialogue UI and autosave integration |
 | 0.4.0-alpha.1 | Phase 3A world production | Validated asset pipeline and first production Eastbank kit |
+| 0.5.0-alpha.1 | Phase 4 photography integration | Metadata persistence, gallery, gig loop and retention policy |
+| 0.6.0-alpha.1 | Phase 5 campaign integration | Research runtime, authored discovery missions and persistent choice consequences |
 
-These are planned identifiers, not claims that gates have passed. Keep `package.json` and `package-lock.json` versions aligned, maintain a dated changelog entry, and create Git tags only after the corresponding gate passes. Current prerelease: **0.2.0-alpha.1**; no stable 0.2.0 tag is authorised yet.
+These are planned identifiers, not claims that gates have passed. Keep `package.json` and `package-lock.json` versions aligned, maintain a dated changelog entry, and create Git tags only after the corresponding gate passes. Current prerelease on this work branch: **0.3.0-alpha.1**. This is an integration prerelease, not a verified Phase 2 release; no stable 0.3.0 tag is authorised yet.
