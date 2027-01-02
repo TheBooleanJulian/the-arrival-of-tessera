@@ -11,17 +11,19 @@ describe('photo save adapter', () => {
       gameVersion: '0.3.0-alpha.1',
       now: new Date('2027-01-02T00:00:00.000Z'),
     });
-    const captures = [{
-      id: 'eastbank-shopfront-shot',
-      status: 'proposed' as const,
-      source: 'phone' as const,
-      capturedAt: '2027-01-02T00:00:00.000Z',
-      districtId: 'eastbank',
-      locationId: 'eastbank-greybox',
-      subjectId: 'eastbank-old-shopfront',
-      imageAssetKey: 'photo-eastbank-shopfront-shot',
-      observation: 'The old shopfront is still open.',
-    }];
+    const captures = [
+      {
+        id: 'eastbank-shopfront-shot',
+        status: 'proposed' as const,
+        source: 'phone' as const,
+        capturedAt: '2027-01-02T00:00:00.000Z',
+        districtId: 'eastbank',
+        locationId: 'eastbank-greybox',
+        subjectId: 'eastbank-old-shopfront',
+        imageAssetKey: 'photo-eastbank-shopfront-shot',
+        observation: 'The old shopfront is still open.',
+      },
+    ];
     const result = withPhotoCaptures(save, captures);
     expect(result.photographIds).toEqual(['eastbank-shopfront-shot']);
     expect(photoCapturesFromSave(result)).toEqual(captures);
