@@ -45,4 +45,41 @@ test.describe('talking, photographing and the phone', () => {
     await page.getByTestId('phone-close').click();
     await expect(page.getByTestId('phone-panel')).toHaveCount(0);
   });
+
+  test('Enter and Space press the focused reply, even when Space is the interact key', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'tbj.the-arrival-of-tessera.settings',
+        JSON.stringify({ v: 1, keys: { interact: 'Space' } }),
+      );
+    });
+    await startGame(page);
+    await expect(page.getByTestId('interaction-prompt')).toHaveText('Space: Talk to the guide');
+
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('dialogue-option-ask')).toBeFocused();
+
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('dialogue-box')).toContainText('technical test scene');
+    // The line has no replies, so the next action is Continue.
+    await expect(page.getByTestId('dialogue-continue')).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('dialogue-box')).toHaveCount(0);
+  });
+
+  test('the phone modes are toggle buttons that report which one is on', async ({ page }) => {
+    await startGame(page);
+    await page.keyboard.press('KeyQ');
+    const camera = page.getByRole('button', { name: 'Camera' });
+    const journal = page.getByRole('button', { name: 'Journal' });
+    await expect(camera).toHaveAttribute('aria-pressed', 'true');
+    await expect(journal).toHaveAttribute('aria-pressed', 'false');
+
+    await journal.click();
+    await expect(camera).toHaveAttribute('aria-pressed', 'false');
+    await expect(journal).toHaveAttribute('aria-pressed', 'true');
+  });
 });

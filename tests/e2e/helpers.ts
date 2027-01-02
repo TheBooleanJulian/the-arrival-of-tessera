@@ -59,6 +59,12 @@ export async function skipIntro(page: Page): Promise<void> {
   });
 }
 
+/** The splash swallows every key until it has faded out, after the menu can already be clicked. */
+async function waitForSplashToEnd(page: Page): Promise<void> {
+  const splash = page.getByRole('dialog', { name: 'TheBooleanJulian', exact: true });
+  await expect(splash).toHaveCount(0, { timeout: 30_000 });
+}
+
 /**
  * Goes from a fresh page through the splash and main menu to a running new game. The splash gives way
  * to the menu once the game has loaded. A key press skips it; the menu button then waits for the
@@ -71,12 +77,42 @@ export async function newGameFromMenu(page: Page, presentation: 'female' | 'male
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.getByTestId(`presentation-${presentation}`).click();
   await waitForPlay(page);
+  await waitForSplashToEnd(page);
 }
 
 /** The shell's pause menu, opened with Escape. Waits until its Resume button is showing. */
 export async function openPauseMenu(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+}
+
+/** Opens the site as a returning player and waits for the main menu. */
+export async function openMenu(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Load Game' })).toBeVisible({ timeout: 30_000 });
+  await waitForSplashToEnd(page);
+}
+
+/** Takes one photograph of the instrument, which makes progress that a save can be recognised by. */
+export async function takePhoto(page: Page): Promise<void> {
+  await page.keyboard.press('KeyQ');
+  await page.getByTestId('phone-shutter').click();
+  await expect(page.getByTestId('phone-message')).toHaveText('Photographed the instrument.');
+  await page.getByTestId('phone-close').click();
+  await expect(page.getByTestId('phone-panel')).toHaveCount(0);
+}
+
+/** Checks the restored progress: the number of photographs, and the evidence in the journal. */
+export async function expectPhotos(page: Page, count: number): Promise<void> {
+  await expect(page.getByTestId('dev-hud')).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press('KeyQ');
+  await expect(page.getByTestId('phone-photo-count')).toHaveText(
+    `${count} ${count === 1 ? 'photograph' : 'photographs'} taken`,
+  );
+  await page.getByTestId('phone-tab-journal').click();
+  await expect(page.getByTestId('journal-entry')).toHaveCount(count > 0 ? 1 : 0);
+  await page.getByTestId('phone-close').click();
 }
 
 /** The minimal CDP session surface used to send raw touch events. */

@@ -84,6 +84,25 @@ test.describe('touch device', () => {
     await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0);
   });
 
+  test('Pause can be tapped while a conversation is open', async ({ page }) => {
+    await startGameOnTouch(page);
+    await page.getByTestId('touch-interact').tap();
+    await expect(page.getByTestId('dialogue-option-leave')).toBeVisible();
+
+    // Clear of the whole box, so it does not depend on which one is drawn on top.
+    const dialogue = await page.getByTestId('dialogue-box').boundingBox();
+    const pause = await page.getByTestId('touch-pause').boundingBox();
+    if (!dialogue || !pause) throw new Error('Dialogue or Pause has no layout box');
+    expect(pause.x).toBeGreaterThanOrEqual(0);
+    expect(pause.x + pause.width).toBeLessThanOrEqual(dialogue.x);
+    expect(dialogue.x + dialogue.width).toBeLessThanOrEqual(915);
+
+    await page.getByTestId('touch-pause').tap();
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume' }).tap();
+    await expect(page.getByTestId('dialogue-box')).toBeVisible();
+  });
+
   test('the Run button is pressed only while the finger is on it', async ({ page }) => {
     await startGameOnTouch(page);
     const run = await centreOf(page.getByTestId('touch-run'));
