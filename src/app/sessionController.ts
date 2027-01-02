@@ -748,9 +748,6 @@ function buildCredits(): (Node | string)[] {
       'Contributions from AI-assisted development are recorded in docs/AI_USAGE_REGISTER.md in the project repository.',
     ),
     paragraph(
-      'Title typeface: Michroma by The Michroma Project Authors, used under the SIL Open Font License 1.1.',
-    ),
-    paragraph(
       'Splash, main menu, settings and pause screens come from the shared TheBooleanJulian game shell (v1.1.0).',
     ),
     paragraph('Rendering: Three.js. Physics: Rapier. Interface: React.'),

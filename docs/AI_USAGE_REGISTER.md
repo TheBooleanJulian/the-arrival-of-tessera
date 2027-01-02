@@ -78,9 +78,9 @@ Maintain transparent provenance for AI-assisted production. Record meaningful us
 | Model | claude-haiku-5-5; exact snapshot not exposed |
 | Category | Code (shell integration, session and save slots, save format v2, dialogue, phone and photography, touch buttons, UI, tests, tooling); documentation |
 | Task | Adopt the shared TBJ shell and the landscape and fullscreen policy. Add the title wordmark, the presentation question, save slots and autosave on dev's save format v2, placeholder dialogue, evidence, photography and exhibition variant, the tests for these, and the documentation updates |
-| Files | `src/app/`, `src/ui/`, `src/gameplay/`, `src/narrative/`, `src/data/`, `src/systems/save/`, `src/world/environment/DevTestScene.ts`, `src/engine/input/`, `tests/`, `playwright.config.ts`, `eslint.config.js`, `.prettierignore`, `index.html`, `vite.config.ts`, `public/news.json`, `docs/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`. `public/shell/` and `src/shell/` are copied unmodified from the shared shell, not AI-generated. `public/assets/fonts/Michroma-Regular.ttf` is a third-party font under the SIL Open Font License, not AI-generated |
+| Files | `src/app/`, `src/ui/`, `src/gameplay/`, `src/narrative/`, `src/data/`, `src/systems/save/`, `src/world/environment/DevTestScene.ts`, `src/engine/input/`, `tests/`, `playwright.config.ts`, `eslint.config.js`, `.prettierignore`, `index.html`, `vite.config.ts`, `public/news.json`, `docs/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`. `public/shell/` and `src/shell/` are copied unmodified from the shared shell, not AI-generated. |
 | Commit/PR | Branch `feature/project-foundation`, PR #1 into `dev` |
-| Human review | Pending: project owner review required. The Michroma title font needs owner approval (D32) |
+| Human review | Pending: project owner review required |
 | Outcome | Pending |
 | Disclosure | AI-assisted; human-authored decisions remain authoritative |
 

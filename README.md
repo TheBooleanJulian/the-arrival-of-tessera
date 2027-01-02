@@ -63,7 +63,7 @@ Build a 20–30 minute Eastbank vertical slice that demonstrates movement, inter
 | Phone: camera and journal, photography of evidence           | Placeholder: one instrument to photograph, with placeholder rules             |
 | Cloud saves (Supabase, Google sign-in)                       | **Not built.** The game reports cloud saves as not configured.                |
 | Eastbank slice, story, real evidence and exhibition content  | Not started                                                                   |
-| Audio, CI, bundled brand fonts                               | Not started. Michroma title font is proposed and awaits owner approval (D32)  |
+| Audio, CI, bundled brand fonts                               | Not started. Michroma for the title is only proposed (D32) and is not bundled |
 
 See `CHANGELOG.md` for what changed and `docs/PRODUCTION_ROADMAP.md` for the plan.
 
@@ -123,7 +123,7 @@ tests/
   integration/  Rapier physics, IndexedDB saves, scene lifecycle
   e2e/          browser behaviour: shell and menus, mechanics, desktop and landscape touch profiles (Playwright)
 docs/           design canon, architecture, decisions, production plan, screenshots
-public/         static assets: the shared TBJ shell (public/shell, unmodified), the title font, news.json
+public/         static assets: the shared TBJ shell (public/shell, unmodified), news.json
 ```
 
 Design canon lives in `docs/`. Start with `docs/GDD.md`, `docs/ARCHITECTURE.md` and `docs/TECHNICAL_SPEC.md`. Project rules for agents are in `AGENTS.md`.
@@ -139,7 +139,7 @@ Saves are local by default. Progress is kept in this browser's IndexedDB: three 
 - The stick is digital: a direction is either held or not, with no analogue speed.
 - Photography uses placeholder rules: a 10 m range, a 30° half-angle and no occlusion. Photographs are records, not image files.
 - The conversation and the instrument are placeholder content, not canon.
-- Only the Michroma title font is bundled, and it awaits owner approval (D32). Brand fonts are still system fallbacks.
+- No fonts are bundled. Brand fonts are still system fallbacks, and the title uses the display face (D32).
 - The main menu backdrop is a placeholder. The shell's settings offer no sound or graphics options yet, because the game has no audio.
 - Automated tests run WebGL in software, at about 13 fps. Frame rates from those runs are not performance data.
 - The test scene has no camera collision, so the camera can pass through walls.

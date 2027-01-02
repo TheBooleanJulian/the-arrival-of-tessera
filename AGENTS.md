@@ -58,8 +58,8 @@ camera, the shell, menus, the HUD or the save flow.
 - Design tokens live in `src/ui/theme/tokens.css`, copied from `thebooleanjulian-brand/tokens/unified.json`.
   Components use the variables. Do not add hex values to UI code or invent brand colours.
 - Brand fonts are Chakra Petch, IBM Plex Sans and JetBrains Mono, declared with system fallbacks.
-  Michroma (title wordmark only) is a PROPOSED addition awaiting owner approval (D32). Do not add any
-  other typeface without approval.
+  Michroma for the title wordmark is only PROPOSED (D32) and is not bundled: the wordmark uses the
+  display face. Do not add any other typeface without approval.
 - Every UI shows the footer "Built by TheBooleanJulian": `src/ui/hud/Footer.tsx` in play, and the
   shell's own footer in its menus.
 - Phones play in landscape. Do not add a portrait phone layout (D34).

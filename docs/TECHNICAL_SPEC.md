@@ -149,7 +149,7 @@ chosen for a stated need. See `DECISIONS_AND_OPEN_QUESTIONS.md` for the reasons.
 | `@types/three`, `@types/react`, `@types/react-dom`, `@types/node` | see `package.json` | Typings (`@types/node` for the config files only) |
 
 **Deliberately not added:** a UI kit, a state-machine library, an IndexedDB wrapper (`idb`), the Supabase
-client (cloud saves are not built), a font package (only the proposed Michroma title font is bundled, D32) and an audio library
+client (cloud saves are not built), a font package (no font is bundled; Michroma for the title is only proposed, D32) and an audio library
 (Web Audio is not built yet). Each is added only when its feature is built.
 
 ### Build and test budgets (measured)

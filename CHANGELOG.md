@@ -15,7 +15,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each release entry ma
 - Phone: a camera that photographs evidence in view, and a journal that separates what was recorded from the player's interpretation. Photographs are saved as ids.
 - The Tessera Exhibition, at the Meridian National Museum, with placeholder copy for the prologue.
 - Chapter order (prologue, acts I to V, epilogue) as validated content.
-- Title wordmark in Michroma (SIL Open Font License), with a restrained spatial-anomaly effect that is off under reduced motion. Michroma is PROPOSED (D32) and awaits owner approval.
+- Title wordmark in the brand display face, with a restrained spatial-anomaly effect that is off under reduced motion. No title font is bundled: Michroma is only PROPOSED (D32).
 - Touch buttons for interact, photograph, phone and pause.
 - Key bindings for interact, phone, photograph and journal. The shell's settings can rebind them. Pause stays on Esc and the touch Pause button.
 - Phase 2 to 5 foundations from `dev`, now wired into the session: dialogue runtime and validation, mission events and journal, evidence journal, photography capture and gallery, narrative and world-state save adapters, cloud and save comparison, and district streaming.

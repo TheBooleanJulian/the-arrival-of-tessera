@@ -219,14 +219,6 @@ body {
 
 /* ---------- Shared TBJ shell: mapped onto the unified brand tokens ---------- */
 
-@font-face {
-  font-family: 'Michroma';
-  src: url('/assets/fonts/Michroma-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --tbj-bg: var(--color-bg);
   --tbj-surface: var(--color-surface);
@@ -248,7 +240,7 @@ body {
   --tbj-mono: var(--font-mono);
 }
 
-/* ---------- Title wordmark: Michroma with a restrained Tessera anomaly ---------- */
+/* ---------- Title wordmark: the display face with a restrained Tessera anomaly ---------- */
 
 #tbj-shell .tbj-title h1 {
   margin: 0;
@@ -275,9 +267,9 @@ body {
   position: relative;
   display: inline-block;
   isolation: isolate;
-  font-family: 'Michroma', var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(28px, 9vw, 38px);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.045em;
   color: var(--color-ink);
