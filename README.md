@@ -48,24 +48,27 @@ Build a 20–30 minute Eastbank vertical slice that demonstrates movement, inter
 
 ## Status of the code
 
-**Prototype stage — `0.2.0-alpha.1`.** The Eastbank greybox proof-of-concept is integrated on the development workstream. It includes primitive traversal, resident interaction, the Proof of Change mission loop, phone capture and local narrative persistence. Automated verification is being repaired; desktop/mobile end-to-end playthrough and physical-device checks remain outstanding. Do not treat this prerelease as a completed vertical slice.
+**Prototype stage — `0.3.0-alpha.1`.** Eastbank greybox, Proof of Change mission wiring, local narrative save integration, content registry validation and research progression save schema v3 are present on active work branches. CI and full desktop/mobile playthrough verification remain outstanding. This is not a completed vertical slice or a stable release.
 
-| Area                                                             | State                                                          |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| Renderer, loop, physics, input, scenes                           | Built and tested                                               |
-| Desktop movement, orbit camera, collision                        | Built, in the test scene only                                  |
-| Touch: virtual stick, Run, one-finger look, pinch zoom           | Built, tested in phone emulation only                          |
-| Narrative: conditions, effects, dialogue validation, missions    | Built as tested logic; not connected to play                   |
-| Save data: schema, migrations, IndexedDB store, conflict refusal | Built and tested; not yet wired to play or a save UI           |
-| Cloud saves (Supabase, Google sign-in)                           | **Not built.** The game reports cloud saves as not configured. |
-| Eastbank slice, dialogue, phone, photography, evidence           | Not started                                                    |
-| Audio, bundled brand fonts, CI                                   | Not started                                                    |
+| Area                                                             | State                                                           |
+| ---------------------------------------------------------------- | --------------------------------------------------------------- |
+| Renderer, loop, physics, input, scenes                           | Built and tested                                                |
+| Desktop movement, orbit camera, collision                        | Built, in the test scene only                                   |
+| Touch: virtual stick, Run, one-finger look, pinch zoom           | Built, tested in phone emulation only                           |
+| Narrative: conditions, effects, dialogue validation, missions    | Built as tested logic; not connected to play                    |
+| Save data: schema, migrations, IndexedDB store, conflict refusal | Built and tested; not yet wired to play or a save UI            |
+| Cloud saves (Supabase, Google sign-in)                           | **Not built.** The game reports cloud saves as not configured.  |
+| Eastbank greybox, mission HUD, phone capture, evidence events    | Implemented; end-to-end verification pending                    |
+| Dialogue/journal UI and full narrative runtime integration       | Partial; further Phase 2 work required                          |
+| Research progression and save schema v3                          | Foundation and adapter implemented; runtime integration pending |
+| Production Eastbank assets                                       | Phase 3A contract defined; modelling not started                |
+| Audio, bundled brand fonts, CI                                   | Not started                                                     |
 
-See the versioning and release gates in `docs/PRODUCTION_ROADMAP.md` for milestone numbering and `docs/PRODUCTION_ROADMAP.md` for the plan.
+See `docs/VERSIONING.md` for milestone numbering, `docs/PRODUCTION_ROADMAP.md` for the plan and `docs/NEXT_WORK_SEQUENCE.md` for current blockers and ordered work.
 
 ## Getting started
 
-Requirements: Node 22.12 or later (tested on Node 24).
+Requirements: Node 22.18 or later.
 
 ```sh
 npm install
@@ -88,16 +91,17 @@ The shared TBJ splash plays first. Any key, tap or click skips it.
 
 ## Scripts
 
-| Command                | Does                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Development server                                                                           |
-| `npm run build`        | Typecheck and production build to `dist/`                                                    |
-| `npm run typecheck`    | TypeScript, strict mode, for app and config files                                            |
-| `npm run lint`         | ESLint, with type-aware rules for `src` and `tests`                                          |
-| `npm run format:check` | Prettier check                                                                               |
-| `npm test`             | Unit and integration tests (Vitest)                                                          |
-| `npm run test:e2e`     | Browser tests (Playwright, Chromium with software WebGL): desktop and Pixel 7 touch profiles |
-| `npm run verify`       | Typecheck, lint, format check, unit tests and build                                          |
+| Command                    | Does                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                                           |
+| `npm run build`            | Typecheck and production build to `dist/`                                                    |
+| `npm run typecheck`        | TypeScript, strict mode, for app and config files                                            |
+| `npm run lint`             | ESLint, with type-aware rules for `src` and `tests`                                          |
+| `npm run format:check`     | Prettier check                                                                               |
+| `npm test`                 | Unit and integration tests (Vitest)                                                          |
+| `npm run test:e2e`         | Browser tests (Playwright, Chromium with software WebGL): desktop and Pixel 7 touch profiles |
+| `npm run validate:content` | Validate cross-references in the authored content registry                                   |
+| `npm run verify`           | Typecheck, lint, format, content validation, unit tests and build                            |
 
 ## Project layout
 

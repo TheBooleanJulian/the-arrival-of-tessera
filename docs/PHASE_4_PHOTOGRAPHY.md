@@ -31,3 +31,8 @@
 ## First playable milestone
 
 Implement one proposed Old Harbour community-event assignment after the Eastbank vertical slice is stable. It should teach framing and subject selection, require a small set of purposeful photographs, and unlock a short client interaction. Do not build a photo-editing suite.
+
+
+## Persistence boundary update — 2027-01-02
+
+Save schema v3 now stores validated photo-capture metadata and stable photo IDs through a dedicated adapter, while image blobs remain separate in the IndexedDB media repository. This is still not a complete gallery persistence layer: the live capture path is not yet wired to the metadata adapter, and the UI does not yet expose list/open/delete operations. Next work is to persist validated capture metadata, reconcile orphaned media IDs, implement thumbnail generation and establish aggregate quota/retention behaviour. A per-photo 8 MiB guard is not an aggregate quota policy.

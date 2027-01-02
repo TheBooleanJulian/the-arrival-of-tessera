@@ -73,6 +73,12 @@ export function createNewGameSave(options: NewGameOptions): GameSave {
     },
     discoveredEvidenceIds: [],
     photographIds: [],
+    photoCaptures: [],
+    researchProgress: {
+      reviewedRecordIds: [],
+      acceptedHypothesisIds: [],
+      reachedCapabilityIds: [],
+    },
     settings: {},
   });
 }

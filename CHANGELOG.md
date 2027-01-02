@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0-alpha.1] — 2027-01-02
+
+### Added
+
+- Save schema v3 with persisted research progression IDs.
+- v2-to-v3 save migration that preserves existing state and initialises empty research progression.
+- Research save adapter and round-trip tests.
+- Photo-capture metadata save adapter and round-trip tests; image blobs remain in the separate IndexedDB media store.
+- Phase 3A asset pipeline contract, including Eastbank kit scope, metadata, collision, LOD and performance acceptance gates.
+- Explicit remaining-work sequence for Phases 1–7.
+
+### Validation
+
+- GitHub Actions verification is pending for this branch. This prerelease is not a verified Phase 2 release.
+
 ## 0.1.0 (unreleased)
 
 ### Added

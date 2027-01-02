@@ -136,13 +136,11 @@ export class Game {
           gameVersion: '0.1.0',
           now: new Date(),
         });
-        useNarrativeStore
-          .getState()
-          .replace({
-            flags: {},
-            missions: createMissionProgress(MISSIONS),
-            discoveredEvidenceIds: [],
-          });
+        useNarrativeStore.getState().replace({
+          flags: {},
+          missions: createMissionProgress(MISSIONS),
+          discoveredEvidenceIds: [],
+        });
       }
       useNarrativeStore.getState().advanceMissions(MISSIONS);
       let saveQueue = Promise.resolve();

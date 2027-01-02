@@ -21,6 +21,8 @@ Until 1.0.0, breaking changes to save data, content schemas or runtime interface
 | 0.2.0 | Phase 1 vertical-slice milestone | Acceptance criteria and regression matrix pass |
 | 0.3.0-alpha.1 | Phase 2 narrative integration | Runtime composition, content validation, journal/dialogue UI and autosave integration |
 | 0.4.0-alpha.1 | Phase 3A world production | Validated asset pipeline and first production Eastbank kit |
+| 0.5.0-alpha.1 | Phase 4 photography integration | Photo metadata, gallery, gig loop and retention policy |
+| 0.6.0-alpha.1 | Phase 5 campaign integration | Research runtime, authored discovery missions and persistent choice consequences |
 
 These are planned milestone identifiers, not claims that the gates have passed.
 
@@ -35,4 +37,4 @@ These are planned milestone identifiers, not claims that the gates have passed.
 
 ## Current status
 
-**Current prerelease: `0.2.0-alpha.1`.** The Eastbank greybox has been integrated, but CI and full desktop/mobile playthrough verification remain outstanding. No stable `0.2.0` release tag should be created yet.
+**Current prerelease on this work branch: `0.3.0-alpha.1`.** Save schema v3 adds research progression persistence and a v2-to-v3 migration. Phase 2 and Phase 1 verification remain outstanding; this is not a stable release. No `0.3.0` tag should be created until the complete Phase 2 gate passes.
