@@ -26,6 +26,13 @@ function isTextEntry(target: EventTarget | null): boolean {
   );
 }
 
+/** Enter and Space press a focused button, so there they belong to the button, not to gameplay. */
+function isButtonPress(event: KeyboardEvent): boolean {
+  if (event.code !== 'Enter' && event.code !== 'NumpadEnter' && event.code !== 'Space')
+    return false;
+  return event.target instanceof Element && event.target.closest('button') !== null;
+}
+
 /**
  * Keyboard, mouse, touch and wheel, exposed as gameplay actions. Gameplay reads `consume()` once per
  * fixed step. Listeners attach only while enabled, so nothing reacts during the splash.
@@ -145,6 +152,9 @@ export class InputManager {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (isTextEntry(event.target)) return;
+    // A key already held for gameplay stays gameplay when focus moves to a button under it. Without
+    // this, holding the interact key would press the first reply as soon as it appeared.
+    if (isButtonPress(event) && !this.codesDown.has(event.code)) return;
     if (this.isBound(event.code)) event.preventDefault();
     this.codesDown.add(event.code);
     if (!event.repeat) {

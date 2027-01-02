@@ -14,11 +14,10 @@ export function PhonePanel({ view }: { view: MechanicsView }) {
   return (
     <aside className="phone" data-testid="phone-panel" data-mode={mode} aria-label="Phone">
       <header className="phone__header">
-        <div className="phone__tabs" role="tablist" aria-label="Phone modes">
+        <div className="phone__tabs" role="group" aria-label="Phone modes">
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'camera'}
+            aria-pressed={mode === 'camera'}
             className={`phone__tab${mode === 'camera' ? ' phone__tab--active' : ''}`}
             data-testid="phone-tab-camera"
             onClick={() => pressAction('openPhone')}
@@ -27,8 +26,7 @@ export function PhonePanel({ view }: { view: MechanicsView }) {
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'journal'}
+            aria-pressed={mode === 'journal'}
             className={`phone__tab${mode === 'journal' ? ' phone__tab--active' : ''}`}
             data-testid="phone-tab-journal"
             onClick={() => pressAction('openJournal')}

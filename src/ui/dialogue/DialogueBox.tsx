@@ -13,10 +13,11 @@ function speakerName(speaker: string | null): string | null {
  * go through the controller. Options are buttons, so they work with mouse, touch and keyboard.
  */
 export function DialogueBox({ view }: { view: DialogueView }) {
-  const firstOptionRef = useRef<HTMLButtonElement>(null);
+  /** The first reply, or Continue when the line has no replies. */
+  const nextActionRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    firstOptionRef.current?.focus({ preventScroll: true });
+    nextActionRef.current?.focus({ preventScroll: true });
   }, [view.nodeId]);
 
   const name = speakerName(view.speaker);
@@ -30,7 +31,7 @@ export function DialogueBox({ view }: { view: DialogueView }) {
           {view.options.map((option, index) => (
             <button
               key={option.id}
-              ref={index === 0 ? firstOptionRef : undefined}
+              ref={index === 0 ? nextActionRef : undefined}
               type="button"
               className="button dialogue__option"
               data-testid={`dialogue-option-${option.id}`}
@@ -43,6 +44,7 @@ export function DialogueBox({ view }: { view: DialogueView }) {
       ) : view.canAdvance ? (
         <div className="dialogue__actions">
           <button
+            ref={nextActionRef}
             type="button"
             className="button button--accent"
             data-testid="dialogue-continue"

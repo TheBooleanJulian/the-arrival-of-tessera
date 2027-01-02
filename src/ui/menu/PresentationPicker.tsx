@@ -19,6 +19,18 @@ export function PresentationPicker() {
     firstRef.current?.focus();
   }, []);
 
+  // Escape goes back, but only until a choice is made: by then the new game is being created.
+  useEffect(() => {
+    if (chosen !== null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      cancelPresentation();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [chosen]);
+
   const choose = (value: Presentation) => {
     if (chosen !== null) return;
     setChosen(value);

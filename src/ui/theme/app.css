@@ -1005,6 +1005,10 @@ dialog.modal {
 /* ---------- Short landscape screens (phones on their side) ---------- */
 
 @media (max-height: 480px) {
+  :root {
+    --touch-pause-width: 76px;
+  }
+
   .modal {
     padding: calc(var(--space-2) + env(safe-area-inset-top))
       calc(var(--space-2) + env(safe-area-inset-right))
@@ -1034,8 +1038,17 @@ dialog.modal {
   .dialogue {
     bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
     gap: var(--space-2);
-    width: calc(100% - 2 * var(--space-3));
+    /* Leaves a column on the left for the touch Pause button, however tall the replies are. */
+    left: calc(2 * var(--space-3) + var(--touch-pause-width) + env(safe-area-inset-left));
+    right: calc(var(--space-3) + env(safe-area-inset-right));
+    width: auto;
     padding: var(--space-3);
+    transform: none;
+  }
+
+  .touch-controls--blocked .touch-pause {
+    width: var(--touch-pause-width);
+    padding: 0;
   }
 
   .dialogue__text {
