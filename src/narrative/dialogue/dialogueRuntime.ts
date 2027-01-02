@@ -49,6 +49,25 @@ export function startDialogue(
   return { nodeId: start.id, flags: applyEffects(flags, start.effects) };
 }
 
+/**
+ * Continues past a node that has no options. Its `next` node is entered and that node's effects
+ * apply. A null `next` ends the conversation. A node with options is returned unchanged.
+ */
+export function advanceDialogueNode(
+  graph: DialogueGraph,
+  nodeId: string,
+  flags: FlagState,
+): { nodeId: string | null; flags: FlagMap } {
+  const node = graph.nodes.find((candidate) => candidate.id === nodeId);
+  if (!node) throw new Error(`Dialogue "${graph.id}" references missing node "${nodeId}"`);
+  if (node.options.length > 0) return { nodeId, flags: applyEffects(flags, []) };
+  if (node.next === null) return { nodeId: null, flags: applyEffects(flags, []) };
+
+  const nextNode = graph.nodes.find((candidate) => candidate.id === node.next);
+  if (!nextNode) throw new Error(`Dialogue "${graph.id}" references missing node "${node.next}"`);
+  return { nodeId: nextNode.id, flags: applyEffects(flags, nextNode.effects) };
+}
+
 /** Selects only an option currently visible to the player; hidden options cannot be forced. */
 export function chooseDialogueOption(
   graph: DialogueGraph,

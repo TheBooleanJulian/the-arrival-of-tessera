@@ -26,6 +26,8 @@ export interface SaveStore {
   /** Writes a save and keeps the previous version as the slot's single rolling backup, atomically. */
   write(save: GameSave): Promise<void>;
   loadBackup(slotId: SaveSlotId): Promise<GameSave | null>;
+  /** Deletes a slot and its rolling backup. Only called when the player asks to delete a save. */
+  remove(slotId: SaveSlotId): Promise<void>;
   close(): void;
 }
 
@@ -110,6 +112,23 @@ class IndexedDbSaveStore implements SaveStore {
       };
       transaction.onerror = () => {
         failure ??= transaction.error ?? new Error('Save transaction failed');
+      };
+    });
+  }
+
+  remove(slotId: SaveSlotId): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const transaction = this.db.transaction([SLOT_STORE, BACKUP_STORE], 'readwrite');
+      transaction.objectStore(SLOT_STORE).delete(slotId);
+      transaction.objectStore(BACKUP_STORE).delete(slotId);
+      transaction.oncomplete = () => {
+        resolve();
+      };
+      transaction.onabort = () => {
+        reject(transaction.error ?? new Error('Save deletion was aborted'));
+      };
+      transaction.onerror = () => {
+        // The abort handler reports the failure.
       };
     });
   }

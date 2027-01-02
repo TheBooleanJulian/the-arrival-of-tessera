@@ -1,5 +1,6 @@
 import type { Presentation } from '@/data/schemas/character';
 import type { DistrictState } from '@/data/schemas/district';
+import { PLAYER_CENTER_HEIGHT } from '@/gameplay/player/playerDimensions';
 import {
   GameSaveSchema,
   CURRENT_SAVE_SCHEMA_VERSION,
@@ -15,7 +16,8 @@ export const DEVELOPMENT_START = {
   chapterId: 'prologue',
   districtId: 'eastbank',
   locationId: 'dev-test-scene',
-  position: [0, 0.8, 0] as [number, number, number],
+  /** Matches TEST_SCENE_SPAWN in DevTestScene.ts (a test checks this). Replace with the Eastbank start when it exists. */
+  position: [0, PLAYER_CENTER_HEIGHT, 4] as [number, number, number],
 } as const;
 
 /**
@@ -36,6 +38,8 @@ export interface NewGameOptions {
   presentation: Presentation;
   gameVersion: string;
   now: Date;
+  /** Must be higher than the stored revision when the new game replaces a save. Defaults to 0. */
+  revision?: number;
 }
 
 export function createNewGameSave(options: NewGameOptions): GameSave {
@@ -48,7 +52,7 @@ export function createNewGameSave(options: NewGameOptions): GameSave {
     accountId: null,
     createdAt: timestamp,
     updatedAt: timestamp,
-    revision: 0,
+    revision: options.revision ?? 0,
     player: {
       name: 'Joey Tan',
       presentation: options.presentation,

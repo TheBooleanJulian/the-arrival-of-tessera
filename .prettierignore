@@ -3,6 +3,8 @@ dist
 coverage
 test-results
 playwright-report
-public/tbj-splash.js
+public/shell
+src/shell
 docs
 package-lock.json
+wrangler.jsonc

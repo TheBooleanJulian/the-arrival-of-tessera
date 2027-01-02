@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import type { ActionId } from '@/data/schemas/input';
 import { stickVector } from '@/engine/input/touchStick';
 import { isTouchPrimary } from './isTouchPrimary';
 
@@ -10,13 +11,26 @@ interface TouchControlsProps {
   onStick: (x: number, y: number) => void;
   /** Receives the run hold state. */
   onRun: (running: boolean) => void;
+  /** One-shot action buttons (interact, photograph, phone). */
+  onPress: (action: ActionId) => void;
+  /** Opens the shell's pause menu. */
+  onPause: () => void;
+  /** True while a conversation or the phone is open: movement controls step aside, pause stays. */
+  blocked?: boolean;
 }
 
 /**
- * On-screen controls for touch devices: a virtual stick for movement and a Run hold. It reports to
- * the engine and holds no gameplay logic. Renders nothing on pointer devices such as desktops.
+ * On-screen controls for touch devices: a virtual stick, a Run hold, one-shot buttons for the
+ * mechanics and a pause button. It reports to the engine and holds no gameplay logic. Renders
+ * nothing on pointer devices such as desktops.
  */
-export function TouchControls({ onStick, onRun }: TouchControlsProps) {
+export function TouchControls({
+  onStick,
+  onRun,
+  onPress,
+  onPause,
+  blocked = false,
+}: TouchControlsProps) {
   const [enabled] = useState(isTouchPrimary);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const [running, setRunning] = useState(false);
@@ -64,7 +78,7 @@ export function TouchControls({ onStick, onRun }: TouchControlsProps) {
 
   return (
     <div
-      className="touch-controls"
+      className={`touch-controls${blocked ? ' touch-controls--blocked' : ''}`}
       role="group"
       aria-label="Touch controls"
       onContextMenu={(event) => event.preventDefault()}
@@ -86,6 +100,34 @@ export function TouchControls({ onStick, onRun }: TouchControlsProps) {
           }}
         />
       </div>
+
+      <div className="touch-actions">
+        <button
+          type="button"
+          className="touch-action"
+          data-testid="touch-interact"
+          onClick={() => onPress('interact')}
+        >
+          Use
+        </button>
+        <button
+          type="button"
+          className="touch-action"
+          data-testid="touch-photo"
+          onClick={() => onPress('capturePhoto')}
+        >
+          Photo
+        </button>
+        <button
+          type="button"
+          className="touch-action"
+          data-testid="touch-phone"
+          onClick={() => onPress('openPhone')}
+        >
+          Phone
+        </button>
+      </div>
+
       <button
         type="button"
         className="touch-run"
@@ -100,6 +142,16 @@ export function TouchControls({ onStick, onRun }: TouchControlsProps) {
         onLostPointerCapture={() => setRun(false)}
       >
         Run
+      </button>
+
+      <button
+        type="button"
+        className="touch-action touch-pause"
+        data-testid="touch-pause"
+        aria-label="Pause"
+        onClick={onPause}
+      >
+        Pause
       </button>
     </div>
   );

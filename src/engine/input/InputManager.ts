@@ -1,9 +1,11 @@
-import type { ActionId, InputBindings } from '@/data/schemas/input';
-import { resolveHeldActions } from './bindings';
+import { PRESS_ACTIONS, type ActionId, type InputBindings } from '@/data/schemas/input';
+import { pressActionsForCode, resolveHeldActions } from './bindings';
 import { stickToHeldActions } from './touchStick';
 
 export interface InputState {
   readonly held: ReadonlySet<ActionId>;
+  /** One-shot actions triggered since the last consume (key press or touch tap). */
+  readonly pressed: ReadonlySet<ActionId>;
   /** Pointer drag since the last consume, in CSS pixels. */
   readonly look: { readonly x: number; readonly y: number };
   /** Wheel or pinch delta since the last consume. Positive zooms out. */
@@ -22,6 +24,13 @@ function isTextEntry(target: EventTarget | null): boolean {
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement
   );
+}
+
+/** Enter and Space press a focused button, so there they belong to the button, not to gameplay. */
+function isButtonPress(event: KeyboardEvent): boolean {
+  if (event.code !== 'Enter' && event.code !== 'NumpadEnter' && event.code !== 'Space')
+    return false;
+  return event.target instanceof Element && event.target.closest('button') !== null;
 }
 
 /**
@@ -43,6 +52,7 @@ export class InputManager {
   private zoomDelta = 0;
   private touchStick = { x: 0, y: 0 };
   private touchRun = false;
+  private readonly pressedActions = new Set<ActionId>();
   private enabled = false;
 
   constructor(bindings: InputBindings, canvas: HTMLElement) {
@@ -91,6 +101,12 @@ export class InputManager {
     this.touchRun = running;
   }
 
+  /** A one-shot action from a touch or on-screen button. Held-only actions are ignored. */
+  pressTouch(action: ActionId): void {
+    if (!this.enabled) return;
+    if (PRESS_ACTIONS.has(action)) this.pressedActions.add(action);
+  }
+
   consume(): InputState {
     const held = resolveHeldActions(this.bindings, this.codesDown);
     for (const action of stickToHeldActions(this.touchStick.x, this.touchStick.y)) {
@@ -98,8 +114,11 @@ export class InputManager {
     }
     if (this.touchRun) held.add('sprint');
 
+    const pressed = new Set(this.pressedActions);
+    this.pressedActions.clear();
     const state: InputState = {
       held,
+      pressed,
       look: { x: this.lookX, y: this.lookY },
       zoom: this.zoomDelta,
     };
@@ -128,12 +147,21 @@ export class InputManager {
     this.zoomDelta = 0;
     this.touchStick = { x: 0, y: 0 };
     this.touchRun = false;
+    this.pressedActions.clear();
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (isTextEntry(event.target)) return;
+    // A key already held for gameplay stays gameplay when focus moves to a button under it. Without
+    // this, holding the interact key would press the first reply as soon as it appeared.
+    if (isButtonPress(event) && !this.codesDown.has(event.code)) return;
     if (this.isBound(event.code)) event.preventDefault();
     this.codesDown.add(event.code);
+    if (!event.repeat) {
+      for (const action of pressActionsForCode(this.bindings, event.code)) {
+        this.pressedActions.add(action);
+      }
+    }
   };
 
   private readonly onKeyUp = (event: KeyboardEvent): void => {
